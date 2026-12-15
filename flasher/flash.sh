@@ -95,9 +95,10 @@ case "$MODE" in
     run --baud 921600 write-flash 0x0 wakey-factory.bin
     ;;
   update)
-    need wakey-firmware.bin; need boot_app0.bin
+    need wakey-bootloader.bin; need wakey-firmware.bin; need boot_app0.bin
+    # bootloader too (fixes boards flashed with the 0.1.0 QIO bootloader);
     # boot_app0 resets the OTA selector so the board boots the freshly written app0
-    run --baud 921600 write-flash 0xe000 boot_app0.bin 0x10000 wakey-firmware.bin
+    run --baud 921600 write-flash 0x0 wakey-bootloader.bin 0xe000 boot_app0.bin 0x10000 wakey-firmware.bin
     ;;
   erase)
     run erase-flash

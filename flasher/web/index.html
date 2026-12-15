@@ -117,6 +117,16 @@
       </ol>
     </div>
 
+    <div class="card warn" id="bootloop">
+      <h3>Boot loop with <code>ets_loader.c 78</code> / <code>TG0WDT_SYS_RST</code>?</h3>
+      <p>Version 0.1.0 shipped with a bootloader that some T-2CAN-FD boards can't start. It is fixed from 0.1.1. To recover:</p>
+      <ol class="steps">
+        <li>Unplug USB. Hold <b>BOOT</b>, plug USB back in (or tap <b>RST</b>), then release <b>BOOT</b>. The board is now in download mode and stops looping.</li>
+        <li>Click <b>Install Wakey</b> (or <b>Update firmware</b>, which also replaces the bootloader and keeps your settings) and pick the port.</li>
+        <li>Press <b>RST</b> when it's done.</li>
+      </ol>
+    </div>
+
     <div class="card" id="offline">
       <h3>Offline flasher</h3>
       <p class="muted">No Chrome, or no internet on the bench PC? Download the zip for your OS from the <a href="https://github.com/anauv/wakey/releases/latest">releases page</a>. It contains esptool and the images, and a menu with 1 full install, 2 update firmware, 3 erase.</p>

@@ -42,7 +42,8 @@ if /i "%MODE%"=="full" (
 ) else if /i "%MODE%"=="update" (
   if not exist wakey-firmware.bin (echo Missing wakey-firmware.bin & goto :fail)
   if not exist boot_app0.bin (echo Missing boot_app0.bin & goto :fail)
-  "%ESPTOOL%" --chip esp32s3 %PORTARG% --baud 921600 write-flash 0xe000 boot_app0.bin 0x10000 wakey-firmware.bin || goto :fail
+  if not exist wakey-bootloader.bin (echo Missing wakey-bootloader.bin & goto :fail)
+  "%ESPTOOL%" --chip esp32s3 %PORTARG% --baud 921600 write-flash 0x0 wakey-bootloader.bin 0xe000 boot_app0.bin 0x10000 wakey-firmware.bin || goto :fail
 ) else if /i "%MODE%"=="erase" (
   "%ESPTOOL%" --chip esp32s3 %PORTARG% erase-flash || goto :fail
 ) else (

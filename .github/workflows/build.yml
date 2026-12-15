@@ -44,12 +44,20 @@ jobs:
           BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -1)
           mkdir -p images
           python3 -m esptool --chip esp32s3 merge-bin -o images/wakey-factory.bin \
-            --flash-mode qio --flash-size 16MB \
+            --flash-mode keep --flash-freq keep --flash-size 16MB \
             0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" \
             0x10000 $B/firmware.bin 0x610000 $B/littlefs.bin
           cp $B/firmware.bin images/wakey-firmware.bin
+          cp $B/bootloader.bin images/wakey-bootloader.bin
           cp $B/littlefs.bin images/wakey-littlefs.bin
           cp "$BOOT_APP0" images/boot_app0.bin
+
+      - name: Check bootloader flash mode (must be DIO, QIO boot-loops the T-2CAN-FD)
+        run: |
+          for f in images/wakey-factory.bin images/wakey-bootloader.bin; do
+            python3 -m esptool --chip esp32s3 image-info "$f" | tee /dev/stderr | grep -q "Flash mode: DIO" \
+              || { echo "::error::$f bootloader header is not DIO"; exit 1; }
+          done
 
       - name: Download esptool binaries
         env:

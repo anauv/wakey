@@ -3,7 +3,7 @@
 
   python3 tools/package_flasher.py --images DIR --esptool DIR --out dist [--version 0.1.0]
 
---images   folder with wakey-factory.bin, wakey-firmware.bin, boot_app0.bin
+--images   folder with wakey-factory.bin, wakey-bootloader.bin, wakey-firmware.bin, boot_app0.bin
 --esptool  folder with the esptool release archives from github.com/espressif/esptool
            (esptool-vX-windows-amd64.zip, -macos-arm64.tar.gz, -macos-amd64.tar.gz,
             -linux-amd64.tar.gz, -linux-aarch64.tar.gz, -linux-armv7.tar.gz)
@@ -23,7 +23,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLASHER = os.path.join(ROOT, "flasher")
-IMAGES = ["wakey-factory.bin", "wakey-firmware.bin", "boot_app0.bin"]
+IMAGES = ["wakey-factory.bin", "wakey-bootloader.bin", "wakey-firmware.bin", "boot_app0.bin"]
 PACKAGES = {
     "windows": {"arches": ["windows-amd64"], "scripts": ["flash.bat"]},
     "macos": {"arches": ["macos-arm64", "macos-amd64"], "scripts": ["flash.command", "flash.sh"]},
@@ -96,6 +96,7 @@ def build_site(images, out, version):
     common = {"name": "Wakey", "version": version, "new_install_prompt_erase": False, "new_install_improv_wait_time": 0}
     full = dict(common, builds=[{"chipFamily": "ESP32-S3", "parts": [{"path": "wakey-factory.bin", "offset": 0}]}])
     upd = dict(common, builds=[{"chipFamily": "ESP32-S3", "parts": [
+        {"path": "wakey-bootloader.bin", "offset": 0x0},
         {"path": "boot_app0.bin", "offset": 0xE000}, {"path": "wakey-firmware.bin", "offset": 0x10000}]}])
     json.dump(full, open(os.path.join(site, "manifest.json"), "w"), indent=2)
     json.dump(upd, open(os.path.join(site, "manifest-update.json"), "w"), indent=2)
