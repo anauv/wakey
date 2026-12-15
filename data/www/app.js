@@ -89,6 +89,31 @@ function updateBanner() {
     } }, 'Apply & reboot'));
 }
 
+// Warn when Wakey is sending on a bus but nothing answers there — the classic
+// "modules on the other channel / A and B swapped" bench mistake.
+const wire = { since: 0, base: null };
+function updateWiring() {
+  const box = $('#wireBanner');
+  if (!status.sim || status.sleeping) { wire.base = null; box.hidden = true; return; }
+  const now = performance.now();
+  if (!wire.base) { wire.base = status.buses.map(b => ({ rx: b.rx, tx: b.tx })); wire.since = now; box.hidden = true; return; }
+  if (now - wire.since < 4000) return;                 // grace period after sending starts
+  const info = status.buses.map((b, i) => ({
+    i, name: b.name,
+    txGrew: !b.listen && (b.tx - wire.base[i].tx) > 2, // Wakey is actually sending here
+    rxGrew: (b.rx - wire.base[i].rx) > 0,              // something is answering here
+  }));
+  const silent = info.filter(x => x.txGrew && !x.rxGrew);
+  const alive = info.filter(x => x.rxGrew);
+  box.hidden = !silent.length;
+  if (!silent.length) return;
+  const sName = silent.map(x => `bus ${'AB'[x.i]} (${x.name})`).join(' and ');
+  let msg = `${sName}: Wakey is sending but nothing is coming back — no module is answering on that channel.`;
+  if (alive.length) msg += ` Traffic is arriving on bus ${alive.map(x => 'AB'[x.i]).join('/')} instead, so the modules are on the other channel — swap the CAN wires, or move the frames to that bus.`;
+  else msg += ` Check power and wiring: CANH/CANL and SGND to KL31, and that the bus is actually connected.`;
+  box.replaceChildren(el('span', {}, msg));
+}
+
 function termControl() {
   return profile.controls.findIndex(c => c.key === profile.ignition.control);
 }
@@ -610,7 +635,7 @@ function connect() {
     if (j.t !== 'status') return;
     status = j;
     if (!profile || profile.rev !== j.rev) { loadProfile().then(() => { updateControls(); }); return; }
-    updateHeader(); updateControls(); updateMsgTable(); updateBanner(); updateUds();
+    updateHeader(); updateControls(); updateMsgTable(); updateBanner(); updateWiring(); updateUds();
     $$('#outputs .dot').forEach((d, i) => d.classList.toggle('ok', !!status.outputs?.[i]));
   };
   ws.onclose = () => { clearTimeout(wsTimer); wsTimer = setTimeout(connect, 1500); };
