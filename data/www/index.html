@@ -17,6 +17,7 @@
   <button data-tab="drive" class="active">Ignition</button>
   <button data-tab="frames">Frames</button>
   <button data-tab="sniff">Sniffer</button>
+  <button data-tab="faceplate">Faceplate</button>
   <button data-tab="send">Send</button>
   <button data-tab="replay">Replay</button>
   <button data-tab="profile">Profile</button>
@@ -74,6 +75,36 @@
     <button id="recSave">Download .log</button>
     <button id="recUpload">Save to Wakey for replay</button>
     <button id="recDiscard">Discard</button>
+  </div>
+</section>
+
+<!-- =========================================================== FACEPLATE -->
+<section id="tab-faceplate" class="tab">
+  <div class="card">
+    <h3>Faceplate <span class="hint">emulate the radio control panel (CIC/NBT) — control the head unit without the physical panel</span></h3>
+    <div class="form" style="margin-bottom:12px">
+      <label>Bus <select id="fpBus"><option value="0">A</option><option value="1">B</option></select></label>
+      <span class="hint">Send the faceplate frames on the bus your head unit is on.</span>
+    </div>
+    <div class="faceplate">
+      <div class="fp-col">
+        <button class="fp-btn fp-mode" data-fp="mode" title="MODE — code not mapped yet">MODE</button>
+        <button class="fp-btn fp-tel" data-fp="tel" title="Phone / menu — code not mapped yet">☎</button>
+      </div>
+      <div class="fp-knob" id="fpKnob" title="Scroll to change volume · click to mute">
+        <div class="fp-knob-dot"></div>
+      </div>
+      <div class="fp-slot"><span>◁ CD ▷</span></div>
+      <div class="fp-col fp-top">
+        <button class="fp-btn fp-eject" data-fp="eject" title="Eject">⏏</button>
+      </div>
+      <div class="fp-col fp-seek">
+        <button class="fp-btn" data-fp="prev" title="Previous">◁</button>
+        <button class="fp-btn" data-fp="next" title="Next">▷</button>
+      </div>
+      <div class="fp-presets" id="fpPresets"></div>
+    </div>
+    <p class="hint" id="fpMsg">Volume knob: mouse wheel or drag to turn, click to mute. Presets 1–8, ◁ ▷ seek, ⏏ eject all send on press.</p>
   </div>
 </section>
 

@@ -621,6 +621,50 @@ $('#otaForm').onsubmit = async e => {
   }
 };
 
+// ------------------------------------------------------------------ faceplate (virtual radio control panel)
+const fpBus = () => +$('#fpBus').value;
+function fpSend(id, data) {
+  api('/api/send', { bus: fpBus(), id, data }).catch(() => { });
+}
+function fpTap(id, pressHex) {           // momentary: press now, release shortly after
+  fpSend(id, pressHex);
+  setTimeout(() => fpSend(id, '00 00'), 60);
+}
+// build presets 1..8 (0xA2 MEM, press value = 2^(2N-1), little-endian)
+$('#fpPresets').replaceChildren(...Array.from({ length: 8 }, (_, k) => {
+  const n = k + 1, val = 1 << (2 * n - 1);
+  const b = el('button', { class: 'fp-btn fp-preset', title: 'Preset ' + n }, String(n));
+  const press = () => fpSend('A2', `${hex(val & 0xFF, 2)} ${hex(val >> 8, 2)}`);
+  const release = () => fpSend('A2', '00 00');
+  b.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+  b.addEventListener('pointerup', release);
+  b.addEventListener('pointerleave', e => { if (e.buttons) release(); });
+  return b;
+}));
+$('[data-fp="prev"]').onclick = () => fpTap('A3', '01 00');
+$('[data-fp="next"]').onclick = () => fpTap('A3', '02 00');
+$('[data-fp="eject"]').onclick = () => fpTap('A1', '01 00');
+// volume knob: wheel + drag to turn (0xF1 DIRECTION 2=up/cw, 1=down/ccw), click = mute (0xA1 = 4)
+(() => {
+  const knob = $('#fpKnob');
+  if (!knob) return;
+  let angle = 0, dragging = false, lastA = 0, moved = 0;
+  const turn = up => { fpSend('F1', up ? '01 02' : '01 01'); setTimeout(() => fpSend('F1', '00 00'), 40); angle += up ? 18 : -18; knob.style.setProperty('--a', angle + 'deg'); };
+  knob.addEventListener('wheel', e => { e.preventDefault(); turn(e.deltaY < 0); }, { passive: false });
+  knob.addEventListener('pointerdown', e => { dragging = true; moved = 0; lastA = Math.atan2(e.offsetY - 32, e.offsetX - 32); knob.setPointerCapture(e.pointerId); });
+  knob.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const a = Math.atan2(e.offsetY - 32, e.offsetX - 32);
+    let d = (a - lastA) * 180 / Math.PI;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    moved += d;
+    while (moved >= 18) { turn(true); moved -= 18; }
+    while (moved <= -18) { turn(false); moved += 18; }
+    lastA = a;
+  });
+  knob.addEventListener('pointerup', () => { if (dragging && Math.abs(moved) < 6) fpTap('A1', '04 00'); dragging = false; });
+})();
+
 // ------------------------------------------------------------------ websocket
 let ws, wsTimer;
 function connect() {

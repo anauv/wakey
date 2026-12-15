@@ -108,3 +108,18 @@ button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
 .vinwrite { border-top: 1px solid var(--line); margin-top: 10px; }
 .grid td.mod { color: var(--accent2); font-size: 13px; }
 .banner.err { background: #3a1414; border-color: var(--bad); }
+/* faceplate */
+.faceplate { display: flex; align-items: center; gap: 14px; background: linear-gradient(#15171c,#0c0d10); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; }
+.fp-col { display: flex; flex-direction: column; gap: 8px; }
+.fp-btn { background: #23262c; border: 1px solid #343941; border-radius: 7px; color: #cdd2d9; min-width: 42px; height: 38px; font-weight: 600; cursor: pointer; }
+.fp-btn:hover { border-color: var(--dim); }
+.fp-btn:active { background: var(--accent); color: #111; border-color: var(--accent); }
+.fp-mode, .fp-tel { opacity: .45; cursor: not-allowed; }
+.fp-seek { flex-direction: row; }
+.fp-presets { display: flex; gap: 6px; margin-left: auto; }
+.fp-preset { min-width: 40px; height: 44px; font-size: 16px; }
+.fp-slot { flex: 1; min-width: 80px; height: 10px; background: #000; border-radius: 3px; position: relative; }
+.fp-slot span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 11px; white-space: nowrap; }
+.fp-knob { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f47, #16181c 70%); border: 2px solid #444a53; position: relative; cursor: grab; flex: none; touch-action: none; }
+.fp-knob:active { cursor: grabbing; }
+.fp-knob-dot { position: absolute; left: 50%; top: 6px; width: 5px; height: 12px; margin-left: -2.5px; background: var(--accent); border-radius: 3px; transform-origin: 50% 26px; transform: rotate(var(--a, 0deg)); }
