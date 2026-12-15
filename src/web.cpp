@@ -118,6 +118,11 @@ static void setupRoutes() {
     engine::setSim(j["on"] | false);
     ok(req);
   });
+  onJson("/api/drive", [](AsyncWebServerRequest *req, JsonObject j) {
+    if (j["on"] | false) engine::setSim(true);   // driving needs the bus running
+    engine::setDrive(j["on"] | false);
+    ok(req);
+  });
   onJson("/api/ignition", [](AsyncWebServerRequest *req, JsonObject j) {
     String err;
     if (j["sim"].is<bool>()) engine::setSim(j["sim"]);

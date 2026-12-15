@@ -10,6 +10,7 @@ the sniffer has something to show. For UI development only.
 """
 import asyncio
 import json
+import math
 import os
 import random
 import struct
@@ -27,10 +28,12 @@ LOGS = os.path.join(ROOT, ".mock-logs")
 os.makedirs(LOGS, exist_ok=True)
 
 state = {
-    "sim": False, "profile": "bmw-f-zgw-bench", "rev": 1, "crank_until": 0, "off_since": time.time(),
+    "sim": False, "drive": False, "profile": "bmw-f-zgw-bench", "rev": 1, "crank_until": 0, "off_since": time.time(),
     "periodic": [], "selftest": "not run", "uds": [], "replay": {"active": False, "file": "", "sent": 0, "pos": 0, "size": 0, "err": ""},
     "buses": [dict(name="K-CAN2", bitrate=500000, listen=False, rx=0, tx=0), dict(name="PT-CAN", bitrate=500000, listen=False, rx=0, tx=0)],
     "mcpOscMHz": 40, "wifiMode": 0, "apSsid": "Wakey-MOCK", "staSsid": "", "hostname": "wakey", "autostart": True, "autoIgnition": "kl15",
+    "rdc": {"enabled": False, "pressure": [2.5, 2.5, 2.5, 2.5], "temp": [25, 25, 25, 25],
+            "served": 0, "lastDid": 0, "lastReq": 0, "lastBus": 0},
 }
 prof: Profile = None
 msg_state = []
@@ -89,7 +92,7 @@ def status_json():
     outs = []
     for o in prof.p.get("outputs", []):
         outs.append(state["sim"] and prof.term_opts[term()] in o["on"])
-    return dict(t="status", rev=state["rev"], profile=state["profile"], sim=state["sim"], sleeping=sleeping,
+    return dict(t="status", rev=state["rev"], profile=state["profile"], sim=state["sim"], drive=state["drive"], sleeping=sleeping,
                 cranking=state["crank_until"] > 0, uptime=int(time.monotonic() - t0), heap=200000, drops=0,
                 time=int(time.time()), outputs=outs,
                 values=[prof.values[c["key"]] for c in prof.controls],
@@ -97,7 +100,35 @@ def status_json():
                 buses=[dict(b, state="ok", txErr=0, rxDrop=0, tec=0, rec=0, err="") for b in state["buses"]],
                 periodic=[dict(bus=p["bus"], id=p["id"], ext=p["ext"], data=" ".join(f"{x:02X}" for x in p["data"]), period=p["period"]) for p in state["periodic"]],
                 replay=state["replay"], selftest=state["selftest"],
-                uds=dict(busy=False, pending=0, results=state["uds"][-24:]))
+                uds=dict(busy=False, pending=0, results=state["uds"][-24:]),
+                rdc=state["rdc"])
+
+
+_drive = {"target": 50.0, "dwell": 0.0, "last": 0.0}
+
+
+def drive_step(now):
+    d = _drive
+    if now - d["last"] < 0.1:
+        return
+    dt = min(0.5, now - d["last"])
+    d["last"] = now
+    v = prof.values
+    sp = float(v.get("speed", 0) or 0)
+    if now >= d["dwell"] and abs(sp - d["target"]) < 4:
+        d["target"] = random.choice([0, 30, 50, 70, 90, 120, 50, 80])
+        d["dwell"] = now + random.uniform(4, 12)
+    acc = 16 if sp < d["target"] - 1 else (-28 if sp > d["target"] + 1 else 0)
+    sp = max(0.0, sp + acc * dt)
+    thr = 0 if acc < 0 else (min(95.0, 25 + (d["target"] - sp) * 1.5) if acc > 0 else 12 + sp * 0.08)
+    rpm = 850 + sp * 13 + thr * 9 if (sp > 0.5 or thr > 4) else 800
+    steer = 42 * math.sin(now * 0.6) + 16 * math.sin(now * 0.17)
+    for key, val in (("speed", round(sp)), ("throttle", round(thr)), ("rpm", round(rpm)), ("steering", round(steer))):
+        if key in v:
+            v[key] = val
+    for c in prof.controls:
+        if c["key"] == "gear" and "D" in c.get("options", []) and sp > 2:
+            v["gear"] = c["options"].index("D")
 
 
 async def scheduler():
@@ -108,6 +139,8 @@ async def scheduler():
         if state["crank_until"] and time.time() >= state["crank_until"]:
             prof.values[prof.term] = [o.lower() for o in prof.term_opts].index(prof.p["ignition"].get("run", "running"))
             state["crank_until"] = 0
+        if state["drive"] and state["sim"] and term() > 0:
+            drive_step(now)
         st = status_json()
         if state["sim"] and not st["sleeping"]:
             for i, m in enumerate(prof.msgs):
@@ -185,6 +218,25 @@ async def api(req):
         return web.json_response(status_json())
     if path == "/api/sim":
         state["sim"] = bool(body.get("on"))
+        return ok()
+    if path == "/api/drive":
+        on = bool(body.get("on"))
+        state["drive"] = on
+        if on:
+            state["sim"] = True
+        return ok()
+    if path == "/api/rdc":
+        r = state["rdc"]
+        if "enabled" in body:
+            r["enabled"] = bool(body["enabled"])
+        if isinstance(body.get("pressure"), list):
+            r["pressure"] = [max(0.0, min(6.3, float(x))) for x in body["pressure"][:4]]
+        if isinstance(body.get("temp"), list):
+            r["temp"] = [max(-40, min(120, int(x))) for x in body["temp"][:4]]
+        # pretend the cluster polled, so the live counter moves in the preview
+        if r["enabled"]:
+            r["served"] += 1
+            r["lastDid"], r["lastReq"], r["lastBus"] = 0xDCC1, 0x60, 1
         return ok()
     if path in ("/api/ignition", "/api/control"):
         if "sim" in body:

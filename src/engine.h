@@ -15,6 +15,8 @@ String profileName();
 
 void setSim(bool on);                           // master TX switch
 bool simOn();
+void setDrive(bool on);                         // random drive simulator (animates speed/rpm/...)
+bool driveOn();
 bool setControl(const String &key, JsonVariantConst value, String &err);
 bool setIgnition(const String &state, String &err);
 bool setMessage(int index, int enabled, int bus);   // -1 = leave unchanged

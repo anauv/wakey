@@ -584,6 +584,81 @@ void setClock(uint32_t epoch, int tzMinutes) {
   s_tz = tzMinutes;
 }
 
+// =================================================================== drive simulator
+struct DriveSim {
+  bool on = false;
+  uint32_t lastStep = 0, dwellUntil = 0;
+  float target = 50;
+  int iSpeed = -1, iRpm = -1, iThrottle = -1, iSteer = -1, iGear = -1, gearD = -1;
+} s_drive;
+
+static void setCtlVal(int idx, float v) {
+  if (idx < 0) return;
+  Control &c = P.controls[idx];
+  if (v < c.min) v = c.min;
+  if (v > c.max) v = c.max;
+  c.val = v;
+}
+static float ctlVal(int idx) { return idx < 0 ? 0.0f : P.controls[idx].val; }
+
+void setDrive(bool on) {
+  Lock l;
+  s_drive.on = on;
+  if (on) {
+    s_drive.iSpeed = findControl(P, "speed");
+    s_drive.iRpm = findControl(P, "rpm");
+    s_drive.iThrottle = findControl(P, "throttle");
+    s_drive.iSteer = findControl(P, "steering");
+    s_drive.iGear = findControl(P, "gear");
+    s_drive.gearD = s_drive.iGear >= 0 ? findOption(P.controls[s_drive.iGear], "D") : -1;
+    s_drive.lastStep = millis();
+    s_drive.dwellUntil = 0;
+    s_drive.target = 50;
+  }
+}
+bool driveOn() { return s_drive.on; }
+
+// Nudge the driving controls toward a plausible journey. Called from the
+// scheduler (already holding Lock) while the bus is awake.
+static void driveStep(uint32_t now) {
+  if (now - s_drive.lastStep < 100) return;
+  float dt = (now - s_drive.lastStep) / 1000.0f;
+  if (dt > 0.5f) dt = 0.1f;
+  s_drive.lastStep = now;
+
+  float speed = ctlVal(s_drive.iSpeed);
+  // pick a new cruise target once settled and the dwell has elapsed
+  if ((int32_t)(now - s_drive.dwellUntil) >= 0 && fabsf(speed - s_drive.target) < 4) {
+    static const float opts[] = {0, 30, 50, 70, 90, 120, 50, 80};
+    s_drive.target = opts[random(0, sizeof(opts) / sizeof(opts[0]))];
+    s_drive.dwellUntil = now + random(4000, 12000);
+  }
+
+  float accel;  // km/h per second
+  if (speed < s_drive.target - 1) accel = 16;
+  else if (speed > s_drive.target + 1) accel = -28;
+  else accel = 0;
+  speed += accel * dt;
+  if (speed < 0) speed = 0;
+  setCtlVal(s_drive.iSpeed, speed);
+
+  float thr;  // %
+  if (accel > 0) thr = 25 + (s_drive.target - speed) * 1.5f;
+  else if (accel < 0) thr = 0;
+  else thr = 12 + speed * 0.08f;
+  if (thr < 0) thr = 0;
+  if (thr > 95) thr = 95;
+  setCtlVal(s_drive.iThrottle, thr);
+
+  float rpm = (speed > 0.5f || thr > 4) ? 850 + speed * 13 + thr * 9 : 800;
+  setCtlVal(s_drive.iRpm, rpm);
+
+  float steer = 42 * sinf(now * 0.0006f) + 16 * sinf(now * 0.00017f);
+  setCtlVal(s_drive.iSteer, steer);
+
+  if (s_drive.gearD >= 0 && speed > 2) setCtlVal(s_drive.iGear, s_drive.gearD);
+}
+
 // =================================================================== scheduler
 static bool s_sleeping = false;
 static bool s_awake = false;
@@ -617,6 +692,7 @@ static void schedTask(void *) {
           if (m.event) { m.wakeAt = now; m.burst = 0; }
       s_awake = awake;
       if (awake) {
+        if (s_drive.on) driveStep(now);
         for (Msg &m : P.msgs) {
           if (n >= 20) break;
           if (!m.enabled || !((m.activeMask >> term) & 1)) continue;
@@ -881,6 +957,7 @@ void statusJson(JsonDocument &doc) {
   doc["rev"] = s_rev;
   doc["profile"] = P.name;
   doc["sim"] = (bool)s_sim;
+  doc["drive"] = (bool)s_drive.on;
   doc["sleeping"] = s_sleeping;
   doc["cranking"] = s_crankUntil != 0;
   doc["uptime"] = millis() / 1000;

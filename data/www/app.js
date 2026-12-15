@@ -247,12 +247,14 @@ function updateMsgTable() {
 
 // ------------------------------------------------------------------ header
 $('#simBtn').onclick = () => api('/api/sim', { on: !status?.sim });
+$('#driveEnable').onchange = e => api('/api/drive', { on: e.target.checked });
 
 const rate = { last: 0, prev: null, vals: [[0, 0], [0, 0]] };
 function updateHeader() {
   const b = $('#simBtn');
   b.classList.toggle('on', status.sim);
   b.textContent = status.sim ? (status.sleeping ? 'BUS ASLEEP' : 'SENDING ON') : 'SENDING OFF';
+  if (!$('#driveEnable').matches(':focus')) $('#driveEnable').checked = !!status.drive;
   const now = performance.now();
   if (rate.prev && now - rate.last > 900) {
     const dt = (now - rate.last) / 1000;
