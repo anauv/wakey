@@ -670,7 +670,7 @@ $('#otaForm').onsubmit = async e => {
 // ------------------------------------------------------------------ faceplate (drawn radio control panel)
 const fpBus = () => +$('#idBus').value;   // shares the iDrive Control bus selector
 function fpSend(id, data) { api('/api/send', { bus: fpBus(), id, data }).catch(() => { }); }
-function fpTap(id, pressHex) { fpSend(id, pressHex); setTimeout(() => fpSend(id, '00 00'), 60); }
+function fpTap(id, pressHex, releaseHex = '00 00') { fpSend(id, pressHex); setTimeout(() => fpSend(id, releaseHex), 60); }
 function fpHold(g, press, release) {
   g.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
   g.addEventListener('pointerup', release);
@@ -690,22 +690,24 @@ function fpHold(g, press, release) {
     fpHold(g, () => fpSend('A2', `${hex(val & 0xFF, 2)} ${hex(val >> 8, 2)}`), () => fpSend('A2', '00 00'));
   });
 })();
-$('[data-fp="prev"]')?.addEventListener('pointerdown', () => fpTap('A3', '01 00'));
-$('[data-fp="next"]')?.addEventListener('pointerdown', () => fpTap('A3', '02 00'));
-$('[data-fp="eject"]')?.addEventListener('pointerdown', () => fpTap('A1', '01 00'));
-// volume knob: wheel + vertical drag = volume (0xF1 2=up/1=down), click = mute (0xA1 = 4)
+// seek 0xA3: byte0 = 0xFC | dir (1=prev, 2=next), byte1 = 0xFF; idle = FC FF
+$('[data-fp="prev"]')?.addEventListener('pointerdown', () => fpTap('A3', 'FD FF', 'FC FF'));
+$('[data-fp="next"]')?.addEventListener('pointerdown', () => fpTap('A3', 'FE FF', 'FC FF'));
+// eject 0xA1 = 02 FF (mute = 04 FF, sent from the knob click); release = 00 00
+$('[data-fp="eject"]')?.addEventListener('pointerdown', () => fpTap('A1', '02 FF'));
+// volume knob 0xF1: byte0 = KNOB(1=turning), byte1 = 0xFC | DIRECTION (2=cw/up, 1=ccw/down); click = mute
 (() => {
   const knob = $('#fpKnob'); if (!knob) return;
   const dot = $('#fpVolDot'); let ang = 0;
   const turn = up => {
-    fpSend('F1', up ? '01 02' : '01 01'); setTimeout(() => fpSend('F1', '00 00'), 40);
+    fpSend('F1', up ? '01 FE' : '01 FD'); setTimeout(() => fpSend('F1', '00 FC'), 40);
     ang += up ? 16 : -16; if (dot) dot.setAttribute('transform', `rotate(${ang} 290 90)`);
   };
   knob.addEventListener('wheel', e => { e.preventDefault(); turn(e.deltaY < 0); }, { passive: false });
   let dy = 0, drag = false, moved = 0;
   knob.addEventListener('pointerdown', e => { drag = true; moved = 0; dy = e.clientY; try { knob.setPointerCapture(e.pointerId); } catch { } });
   knob.addEventListener('pointermove', e => { if (!drag) return; while (Math.abs(e.clientY - dy) >= 12) { const up = e.clientY < dy; turn(up); moved++; dy += up ? -12 : 12; } });
-  knob.addEventListener('pointerup', () => { if (drag && moved === 0) fpTap('A1', '04 00'); drag = false; });
+  knob.addEventListener('pointerup', () => { if (drag && moved === 0) fpTap('A1', '04 FF'); drag = false; });
 })();
 
 // ------------------------------------------------------------------ iDrive controller (ZBE)
