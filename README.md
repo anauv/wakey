@@ -102,7 +102,7 @@ Later updates can also go over Wi-Fi: **Settings → Firmware update** in Wakey'
 
 1. Wire it as in the diagram. **SGND A/B must go to KL31.**
 2. Check that the bitrates match the profile. The UI shows a banner with an *Apply & reboot* button if they don't.
-3. Press **KL15**. The KOMBI should wake up.
+3. Power it up. Wakey **starts sending with the ignition at KL15 straight away**, so the KOMBI and head unit should wake up without touching anything. You can change this under **Settings → Power-up**: pick another ignition state, or switch sending at power-up off.
 
 The **BOOT** button on the board toggles sending on and off. Holding it for 6 s resets all settings.
 
@@ -117,7 +117,7 @@ The **BOOT** button on the board toggles sending on and off. Holding it for 6 s 
   - Example: set a check-control message by sending the CAS service frame. Use ID `5C0`, data `40 4D 00 29 FF FF FF FF` (CC-ID 77 = seatbelt), on bus A (K-CAN2), or on bus B if you have no ZGW. Use `…28…` instead of `…29…` to clear it. Send one CC-ID at a time.
 - **Replay tab:** upload or pick a `.log` file and replay it. A capture from a real car with the ignition on is often the fastest way to bring a stubborn module to life. Turn on *skip simulated IDs* so Wakey's own frames don't clash with the log.
 - **Profile tab:** load, edit, validate and save profiles on the board.
-- **Settings tab:** bus names, bitrates and listen-only mode; the MCP2518FD clock (40 MHz on V1.0); Wi-Fi; power-up behaviour (start sending with a given ignition state); and firmware updates.
+- **Settings tab:** bus names, bitrates and listen-only mode; the MCP2518FD clock (40 MHz on V1.0); Wi-Fi; power-up behaviour (by default it sends with KL15 as soon as it's powered); and firmware updates.
 
 ## Develop without hardware
 

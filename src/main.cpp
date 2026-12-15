@@ -83,7 +83,9 @@ void setup() {
   webBegin();
   if (s.autostart) {
     String err;
-    if (s.autoIgnition.length()) engine::setIgnition(s.autoIgnition, err);
+    if (s.autoIgnition.length() && !engine::setIgnition(s.autoIgnition, err))
+      Serial.printf("[power-up] ignition '%s': %s\n", s.autoIgnition.c_str(), err.c_str());
+    Serial.printf("[power-up] sending on, ignition %s\n", s.autoIgnition.length() ? s.autoIgnition.c_str() : "(profile default)");
     engine::setSim(true);
   }
 }

@@ -71,7 +71,7 @@
   <p class="lead">An ignition and CAS simulator with a dual-bus CAN sniffer for BMW test benches. Wakey runs on a <b>LilyGO T-2CAN-FD</b>. It stands in for the CAS so that a ZGW, KOMBI and head unit come alive on your desk, and you control everything from a web page over Wi-Fi.</p>
 
   <div class="grid">
-    <div class="card feat"><h3><i>🔑</i> Ignition</h3><p>Off · Radio · KL15 · Start · Running. Start cranks for 1.2 s and then runs. The bus is allowed to sleep after Off.</p></div>
+    <div class="card feat"><h3><i>🔑</i> Ignition</h3><p>Off · Radio · KL15 · Start · Running. On power-up Wakey sends KL15 straight away. Start cranks for 1.2 s and then runs. The bus is allowed to sleep after Off.</p></div>
     <div class="card feat"><h3><i>⏱</i> Car signals</h3><p>Speed, rpm, gear, temperatures, fuel, lights, indicators and park brake. Alive counters and BMW CRC8 are filled in for you.</p></div>
     <div class="card feat"><h3><i>🔍</i> Two-bus sniffer</h3><p>Both buses live in the browser. Changed bytes are highlighted, and a bit view shows which bits flip. Record to candump <code>.log</code>.</p></div>
     <div class="card feat"><h3><i>⏯</i> Replay and inject</h3><p>Replay a capture from a real car, or send raw frames once or periodically. Wakey can skip the IDs it is already simulating.</p></div>
@@ -243,7 +243,7 @@
       </div>
       <div class="card">
         <h3>Reset Wi-Fi and settings</h3>
-        <p>Forgot the password, or locked out? <b>Hold the BOOT button for 6 seconds</b>, then release it. All settings go back to default: access point <code>Wakey-XXXX</code>, password <code>wakeybench</code>, and the default bitrates. Profiles and logs are kept.</p>
+        <p>Forgot the password, or locked out? <b>Hold the BOOT button for 6 seconds</b>, then release it. All settings go back to default: access point <code>Wakey-XXXX</code>, password <code>wakeybench</code>, the default bitrates, and sending with KL15 at power-up. Profiles and logs are kept.</p>
         <p class="muted">A short press on BOOT toggles sending on or off. That's useful without a phone nearby.</p>
       </div>
     </div>
@@ -267,7 +267,7 @@
       <ol class="steps">
         <li>Wire it as above. Don't forget <b>SGND → KL31</b>.</li>
         <li>Open the web UI. If a banner says the bitrates don't match the profile, click <i>Apply &amp; reboot</i>.</li>
-        <li>Press <b>KL15</b>. The KOMBI and head unit should wake up. Press <b>START</b> to crank, then play with the sliders.</li>
+        <li>Wakey starts sending with <b>KL15</b> as soon as it's powered, so the KOMBI and head unit should wake up by themselves. Press <b>START</b> to crank, then play with the sliders. You can change the power-up state under <i>Settings → Power-up</i>.</li>
         <li>Nothing happens? Open the <b>Sniffer</b>. If you see TX frames but no RX from the modules, check SGND, H/L swap and termination. The bus pills at the top show the error state of each bus.</li>
       </ol>
     </div>

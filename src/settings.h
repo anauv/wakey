@@ -16,8 +16,8 @@ struct Settings {
   uint8_t mcpOscMHz = 40;      // T-2CAN-FD V1.0 has a 40 MHz crystal
 
   String profile = "bmw-f-zgw-bench";
-  bool autostart = false;      // start sending on power-up
-  String autoIgnition = "";    // ignition state to enter on autostart (e.g. "kl15")
+  bool autostart = true;       // start sending on power-up
+  String autoIgnition = "kl15"; // ignition state on power-up ("" = profile default)
 };
 
 extern Settings g_settings;

@@ -156,7 +156,8 @@
   <div class="card">
     <h3>Power-up</h3>
     <label class="chk"><input type="checkbox" name="autostart"> Start sending on power-up</label>
-    <label>Ignition at power-up <input name="autoIgnition" placeholder="e.g. kl15 (empty = profile default)"></label>
+    <label>Ignition at power-up <select name="autoIgnition"></select></label>
+    <p class="hint">Default: sending on with KL15, so the KOMBI and head unit wake up as soon as the bench is powered.</p>
   </div>
   <div class="card">
     <button type="submit">Save &amp; reboot</button> <span class="hint" id="sysInfo"></span>

@@ -488,7 +488,14 @@ async function loadSettings() {
     el('label', {}, 'Name ', el('input', { name: `b${i}name`, value: b.name })),
     el('label', {}, 'Bitrate ', el('select', { name: `b${i}br` }, BITRATES.map(r => el('option', { value: r, selected: r === b.bitrate }, r / 1000 + ' kbit/s')))),
     el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: `b${i}lo`, checked: b.listen }), ' Listen-only (sniff without ACK/TX)'))));
-  for (const k of ['wifiMode', 'apSsid', 'staSsid', 'hostname', 'mcpOscMHz', 'autoIgnition']) f[k].value = settings[k];
+  const ti = profile ? termControl() : -1;
+  const states = ti >= 0 ? profile.controls[ti].options : [];
+  const cur = settings.autoIgnition || '';
+  f.autoIgnition.replaceChildren(el('option', { value: '' }, 'profile default'),
+    ...states.map(o => el('option', { value: o }, o)),
+    ...(cur && !states.some(o => o.toLowerCase() === cur.toLowerCase()) ? [el('option', { value: cur }, cur + ' (not in this profile)')] : []));
+  f.autoIgnition.value = states.find(o => o.toLowerCase() === cur.toLowerCase()) || cur;
+  for (const k of ['wifiMode', 'apSsid', 'staSsid', 'hostname', 'mcpOscMHz']) f[k].value = settings[k];
   f.autostart.checked = settings.autostart;
   $('#sysInfo').textContent = `Wakey ${settings.version} · ${settings.ip}`;
 }
@@ -498,7 +505,7 @@ $('#setForm').onsubmit = async e => {
   const body = {
     wifiMode: +f.wifiMode.value, apSsid: f.apSsid.value, apPass: f.apPass.value, staSsid: f.staSsid.value,
     staPass: f.staPass.value, hostname: f.hostname.value, mcpOscMHz: +f.mcpOscMHz.value,
-    autostart: f.autostart.checked, autoIgnition: f.autoIgnition.value.trim(),
+    autostart: f.autostart.checked, autoIgnition: f.autoIgnition.value,
     bus: [0, 1].map(i => ({ name: f[`b${i}name`].value, bitrate: +f[`b${i}br`].value, listen: f[`b${i}lo`].checked })),
   };
   await api('/api/settings', body);

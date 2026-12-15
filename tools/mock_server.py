@@ -30,7 +30,7 @@ state = {
     "sim": False, "profile": "bmw-f-zgw-bench", "rev": 1, "crank_until": 0, "off_since": time.time(),
     "periodic": [], "selftest": "not run", "replay": {"active": False, "file": "", "sent": 0, "pos": 0, "size": 0, "err": ""},
     "buses": [dict(name="K-CAN2", bitrate=500000, listen=False, rx=0, tx=0), dict(name="PT-CAN", bitrate=500000, listen=False, rx=0, tx=0)],
-    "mcpOscMHz": 40, "wifiMode": 0, "apSsid": "Wakey-MOCK", "staSsid": "", "hostname": "wakey", "autostart": False, "autoIgnition": "",
+    "mcpOscMHz": 40, "wifiMode": 0, "apSsid": "Wakey-MOCK", "staSsid": "", "hostname": "wakey", "autostart": True, "autoIgnition": "kl15",
 }
 prof: Profile = None
 msg_state = []

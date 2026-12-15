@@ -30,8 +30,9 @@ void settingsLoad() {
   s.busName[1] = prefs.getString("nameB", "PT-CAN");
   s.mcpOscMHz = prefs.getUChar("osc", 40);
   s.profile = prefs.getString("profile", "bmw-f-zgw-bench");
-  s.autostart = prefs.getBool("autostart", false);
-  s.autoIgnition = prefs.getString("autoIgn", "");
+  // keys renamed in 0.1.2 so the new default (send KL15 on power-up) also applies to boards with saved settings
+  s.autostart = prefs.getBool("autoTx", true);
+  s.autoIgnition = prefs.getString("autoIgn2", "kl15");
   prefs.end();
   if (s.apPass.length() < 8) s.apPass = "wakeybench";
 }
@@ -53,8 +54,8 @@ void settingsSave() {
   prefs.putString("nameB", s.busName[1]);
   prefs.putUChar("osc", s.mcpOscMHz);
   prefs.putString("profile", s.profile);
-  prefs.putBool("autostart", s.autostart);
-  prefs.putString("autoIgn", s.autoIgnition);
+  prefs.putBool("autoTx", s.autostart);
+  prefs.putString("autoIgn2", s.autoIgnition);
   prefs.end();
 }
 
