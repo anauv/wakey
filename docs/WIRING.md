@@ -111,8 +111,8 @@ On a ZGW bench, the ZGW terminates K-CAN2 (with the JBE in the car) and the KOMB
 
 ## Grounds and power
 
-- Feed every module's KL30 and KL31 from the same bench power supply. Fuse KL30.
-- Power Wakey from the same supply through a 2 A fuse, or over USB-C.
+- Feed every module's KL30 and KL31 from the same bench power supply. Set a sensible current limit on the supply; then no separate fuses are needed.
+- Power Wakey from the same supply, or over USB-C.
 - **Connect SGND A and SGND B to KL31.** Both CAN channels are isolated from the ESP32 side. SGND is their only reference to the car's ground. (Powering the board from the bench supply does *not* connect SGND for you.)
 - Twist CAN-H with CAN-L and keep stubs short (< 30 cm at 500 kbit/s).
 
@@ -127,7 +127,7 @@ Most F-series modules wake over CAN. Some need a hard-wired line: the F10/F30 KO
 ]
 ```
 
-Use a relay module that switches from **3.3 V logic**. Power its coil from the board's 5 V pin, connect COM to fused KL30, and NO to the wire you want to switch. Outputs are only active while **sending is on**. Allowed GPIOs: 4, 5, 14, 15, 16, 17, 18, 21, 38, 39, 40, 41, 42.
+Use a relay module that switches from **3.3 V logic**. Power its coil from the board's 5 V pin, connect COM to KL30, and NO to the wire you want to switch. Outputs are only active while **sending is on**. Allowed GPIOs: 4, 5, 14, 15, 16, 17, 18, 21, 38, 39, 40, 41, 42.
 
 ## A↔B self test
 

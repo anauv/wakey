@@ -58,8 +58,6 @@
   <text x="178" y="451" class="t" font-weight="700">−</text>
   <path class="kl30" d="M190 346 H230 V90"/>
   <path class="kl31" d="M190 446 H230 V760"/>
-  <rect x="220" y="200" width="20" height="44" fill="#fff" stroke="#d32f2f" stroke-width="2"/>
-  <text x="235" y="262" class="dim" font-size="10.5">F1 10 A</text>
 
   <!-- ===== Wakey board -->
   <rect class="wakey" x="320" y="190" width="300" height="380" rx="10"/>
@@ -79,8 +77,6 @@
   <text x="300" y="270" text-anchor="end" class="t" font-weight="700">+</text>
   <text x="300" y="320" text-anchor="end" class="t" font-weight="700">−</text>
   <path class="kl30" d="M280 90 V265 H312"/>
-  <rect x="270" y="140" width="20" height="40" fill="#fff" stroke="#d32f2f" stroke-width="2"/>
-  <text x="296" y="165" class="dim">F2 2 A</text>
   <path class="kl31" d="M312 315 H262 V760"/>
   <circle cx="280" cy="90" r="4" class="j"/><circle cx="262" cy="760" r="4" class="j"/>
 
@@ -159,7 +155,7 @@
   <rect class="opt" x="330" y="610" width="300" height="104" rx="8"/>
   <text x="345" y="633" class="t" font-weight="700">Optional relay module</text>
   <text x="345" y="652" class="dim">IN ← GPIO4 · VCC ← 5V pin · GND ← GND pin</text>
-  <text x="345" y="670" class="dim">COM ← KL30 (fused) · NO → KL15 / wake wire</text>
+  <text x="345" y="670" class="dim">COM ← KL30 · NO → KL15 / wake wire</text>
   <text x="345" y="688" class="dim">Switches with the ignition state (profile "outputs").</text>
   <text x="345" y="704" class="dim">Use a module that triggers from 3.3 V logic.</text>
   <path class="thin" d="M420 570 V610"/><text x="426" y="594" class="dim">IO4 (header)</text>
