@@ -17,6 +17,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -69,11 +71,16 @@ jobs:
 
       - name: Package flashers and web flasher
         run: |
+          # tag build -> tag; firmware unchanged since the last tag -> that tag; else a dev label
+          LAST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "$LAST_TAG" ]] && git diff --quiet "$LAST_TAG" HEAD -- src data platformio.ini partitions_16MB.csv; then
+            VERSION="${LAST_TAG#v}"
           else
             VERSION="$(grep -oP 'WAKEY_VERSION\s+"\K[^"]+' src/web.h)-dev.${GITHUB_SHA::7}"
           fi
+          echo "Version: $VERSION"
           python3 tools/package_flasher.py --images images --esptool esptool-dl --out dist --version "$VERSION"
 
       - uses: actions/upload-artifact@v4
@@ -103,11 +110,12 @@ jobs:
             dist/wakey-flasher-macos.zip
             dist/wakey-flasher-linux.zip
 
-  # Web flasher on GitHub Pages (Settings → Pages → Source: GitHub Actions).
+  # Website + web flasher on GitHub Pages (Settings → Pages → Source: GitHub Actions).
+  # Deploys from main only: the github-pages environment does not accept tags.
   # Set the repository variable WEB_FLASHER=off to skip this job.
   pages:
     needs: build
-    if: github.event_name != 'pull_request' && vars.WEB_FLASHER != 'off' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name != 'pull_request' && vars.WEB_FLASHER != 'off' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
