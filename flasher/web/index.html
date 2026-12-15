@@ -53,6 +53,11 @@
   footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 20px 16px; text-align: center; color: var(--dim); font-size: 13px; }
   #ver { font-family: ui-monospace, Menlo, monospace; }
   @media (max-width: 600px) { h1 { font-size: 27px; } nav a.opt { display: none; } }
+  .dlrow { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }
+  .dlbtn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 14px;
+           padding: 9px 16px; border-radius: 8px; background: var(--accent2); color: #fff; border: 1px solid var(--accent2); }
+  .dlbtn:hover { filter: brightness(1.08); }
+  .dlbtn.ghost { background: transparent; color: var(--accent2); }
 </style>
 </head>
 <body>
@@ -83,6 +88,11 @@
   <section id="flash">
     <h2>Flash</h2>
     <p class="sub">Straight from this page in <b>Chrome or Edge</b> on Windows, macOS or Linux. Nothing to install. Version <span id="ver">…</span></p>
+    <p class="dlrow">
+      <a class="dlbtn" href="wakey-firmware.bin" download>⬇ Download firmware.bin</a>
+      <a class="dlbtn" href="wakey-littlefs.bin" download>⬇ Download littlefs.bin</a>
+      <a class="dlbtn ghost" href="wakey-factory.bin" download>⬇ factory.bin</a>
+    </p>
 
     <div class="card warn" id="nosupport" hidden>
       <h3>Your browser can't flash</h3>
@@ -140,7 +150,7 @@
     <div class="card">
       <h3>Update over Wi-Fi (Settings → Firmware update)</h3>
       <p class="muted">Already running Wakey? Update without USB and keep your settings. Download both of these (they match this page's version), then in Wakey upload <b>firmware.bin</b> first, and after the reboot upload <b>littlefs.bin</b>. New features live in both.</p>
-      <p><a href="wakey-firmware.bin" download>⬇ wakey-firmware.bin</a> &nbsp;·&nbsp; <a href="wakey-littlefs.bin" download>⬇ wakey-littlefs.bin</a></p>
+      <p class="dlrow"><a class="dlbtn" href="wakey-firmware.bin" download>⬇ Download firmware.bin</a> <a class="dlbtn" href="wakey-littlefs.bin" download>⬇ Download littlefs.bin</a></p>
       <p class="muted">littlefs.bin replaces the bundled profiles and the logs — download any custom profiles from the Profile tab first.</p>
     </div>
   </section>
