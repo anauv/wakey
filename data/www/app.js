@@ -580,10 +580,19 @@ $('#otaForm').onsubmit = async e => {
   if (!file) return;
   const fs = e.target.kind.value === 'fs';
   if (fs && !confirm('This replaces the web UI, the profiles and the logs. Continue?')) return;
-  $('#otaMsg').textContent = 'Uploading…';
+  const kb = Math.round(file.size / 1024);
+  $('#otaMsg').textContent = `Uploading ${kb} kB over Wi-Fi… this can take 1–3 min, don't close or reload.`;
   const fd = new FormData(); fd.append('f', file, file.name);
-  const r = await fetch('/api/update' + (fs ? '?fs=1' : ''), { method: 'POST', body: fd });
-  $('#otaMsg').textContent = await r.text();
+  try {
+    const r = await fetch('/api/update' + (fs ? '?fs=1' : ''), { method: 'POST', body: fd });
+    const txt = await r.text();
+    // On success the board reboots immediately, so the "OK" may or may not arrive.
+    $('#otaMsg').textContent = r.ok ? 'Done — Wakey is rebooting. Reconnect Wi-Fi and reload in ~10 s.'
+      : 'Failed: ' + txt;
+  } catch {
+    // Connection dropped: almost always because the flash finished and the board rebooted.
+    $('#otaMsg').textContent = 'Upload finished and Wakey rebooted (or the connection dropped). Reconnect Wi-Fi, reload, and check it came up. If the UI is broken, upload again.';
+  }
 };
 
 // ------------------------------------------------------------------ websocket
