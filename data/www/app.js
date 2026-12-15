@@ -24,6 +24,7 @@ const diagName = a => DIAG[a] || '0x' + hex(a, 2);
 function moduleFor(f) {
   if (f.id === 0x6F1) { const t = diagName(f.data?.[0] ?? 0); return { m: '→ ' + t, n: 'diagnostic request', title: `UDS request to ${t}` }; }
   if (f.id >= 0x600 && f.id <= 0x6FF) { const t = diagName(f.id - 0x600); return { m: '← ' + t, n: 'diagnostic response', title: `UDS response from ${t}` }; }
+  if (f.id >= 0x500 && f.id <= 0x5FF) { const a = f.id - 0x500; const n = diagName(a); return { m: n !== ('0x' + hex(a, 2)) ? n : 'NM node ' + hex(a, 2), n: 'network management', title: 'AUTOSAR NM, node 0x' + hex(a, 2) }; }
   const e = idMap[hex(f.id, 3)];
   if (e) return { m: e.m || '', n: e.n || '', title: e.n ? `${e.n} (${e.m || '?'})` : e.m };
   const pm = profile?.messages?.find(x => x.id === f.id);   // fall back to the loaded profile
