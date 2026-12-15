@@ -123,3 +123,11 @@ button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
 .fp-knob { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f47, #16181c 70%); border: 2px solid #444a53; position: relative; cursor: grab; flex: none; touch-action: none; }
 .fp-knob:active { cursor: grabbing; }
 .fp-knob-dot { position: absolute; left: 50%; top: 6px; width: 5px; height: 12px; margin-left: -2.5px; background: var(--accent); border-radius: 3px; transform-origin: 50% 26px; transform: rotate(var(--a, 0deg)); }
+
+/* RDC / TPMS card */
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+label.row { cursor: pointer; }
+table.rdc { border-collapse: collapse; margin-top: 10px; }
+table.rdc th { color: var(--dim); font-size: 12px; font-weight: normal; text-align: left; padding: 2px 12px 4px 0; }
+table.rdc td { padding: 3px 12px 3px 0; }
+table.rdc input { width: 84px; }

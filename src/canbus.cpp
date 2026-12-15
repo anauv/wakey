@@ -14,6 +14,7 @@ static BusStats s_stats[BUS_COUNT];
 static portMUX_TYPE s_statMux = portMUX_INITIALIZER_UNLOCKED;
 static RxHook s_rxHook = nullptr;
 static RxHook s_diagHook = nullptr;
+static RxHook s_respHook = nullptr;
 static SemaphoreHandle_t s_txLockA = nullptr;
 
 static ACAN2517FD s_mcp(PIN_MCP_CS, SPI, PIN_MCP_INT);
@@ -21,6 +22,7 @@ static bool s_mcpUp = false, s_twaiUp = false;
 
 void canSetRxHook(RxHook h) { s_rxHook = h; }
 void canSetDiagHook(RxHook h) { s_diagHook = h; }
+void canSetRespHook(RxHook h) { s_respHook = h; }
 
 const char *busStateName(uint8_t s) {
   switch (s) {
@@ -44,6 +46,7 @@ static void onRx(Frame &f) {
   portEXIT_CRITICAL(&s_statMux);
   if (s_rxHook) s_rxHook(f);
   if (s_diagHook) s_diagHook(f);
+  if (s_respHook) s_respHook(f);
   sniffPush(f);
 }
 

@@ -3,6 +3,7 @@
 #include "engine.h"
 #include "settings.h"
 #include "uds.h"
+#include "rdc.h"
 #include <AsyncJson.h>
 #include <ESPAsyncWebServer.h>
 #include <LittleFS.h>
@@ -90,7 +91,28 @@ static void setupRoutes() {
   server.on("/api/status", HTTP_GET, [](AsyncWebServerRequest *req) {
     JsonDocument d;
     engine::statusJson(d);
+    rdc::statusJson(d["rdc"].to<JsonObject>());
     sendJson(req, d);
+  });
+  // ---- RDC / TPMS emulation (live, no reboot)
+  onJson("/api/rdc", [](AsyncWebServerRequest *req, JsonObject j) {
+    Settings &s = g_settings;
+    if (!j["enabled"].isNull()) s.rdcEmulate = j["enabled"];
+    JsonArray pr = j["pressure"];   // bar, FL FR RL RR
+    for (int i = 0; i < 4 && i < (int)pr.size(); i++) {
+      float bar = pr[i].as<float>();
+      if (bar < 0) bar = 0; if (bar > 6.3) bar = 6.3;
+      s.rdcPressure[i] = (uint16_t)(bar * 1000 + 0.5f);
+    }
+    JsonArray tp = j["temp"];       // °C
+    for (int i = 0; i < 4 && i < (int)tp.size(); i++) {
+      int t = tp[i].as<int>();
+      if (t < -40) t = -40; if (t > 120) t = 120;
+      s.rdcTemp[i] = (int8_t)t;
+    }
+    rdc::configure(s.rdcEmulate, s.rdcPressure, s.rdcTemp);
+    settingsSave();
+    ok(req);
   });
   onJson("/api/sim", [](AsyncWebServerRequest *req, JsonObject j) {
     engine::setSim(j["on"] | false);

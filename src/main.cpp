@@ -10,6 +10,7 @@
 #include "settings.h"
 #include "web.h"
 #include "uds.h"
+#include "rdc.h"
 
 static void startWifi() {
   const Settings &s = g_settings;
@@ -80,6 +81,8 @@ void setup() {
   const Settings &s = g_settings;
   canInit(s.bitrate[0], s.listenOnly[0], s.mcpOscMHz, s.bitrate[1], s.listenOnly[1]);
   uds::begin();
+  rdc::begin();
+  rdc::configure(s.rdcEmulate, s.rdcPressure, s.rdcTemp);
   loadStartupProfile();
   startWifi();
   webBegin();

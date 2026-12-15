@@ -276,7 +276,35 @@ function updateHeader() {
   $('#rpStatus').textContent = r.active ? `▶ ${r.file}: ${r.sent} frames sent, ${r.size ? Math.round(100 * r.pos / r.size) : 0} %`
     : (r.err ? 'Error: ' + r.err : (r.file ? `Finished ${r.file} (${r.sent} frames)` : 'Idle'));
   updatePeriodic();
+  updateRdc(status.rdc);
 }
+
+// ------------------------------------------------------------------ RDC / TPMS
+let rdcInit = false;
+function updateRdc(r) {
+  if (!r) return;
+  if (!rdcInit) {               // populate the form once from the device
+    rdcInit = true;
+    $('#rdcEnable').checked = !!r.enabled;
+    for (let i = 0; i < 4; i++) {
+      if (!$(`#rdcP${i}`).matches(':focus')) $(`#rdcP${i}`).value = (r.pressure?.[i] ?? 2.5);
+      if (!$(`#rdcT${i}`).matches(':focus')) $(`#rdcT${i}`).value = (r.temp?.[i] ?? 25);
+    }
+  }
+  let s;
+  if (!r.enabled) s = 'off';
+  else if (!r.served) s = 'on · waiting for the cluster/CID to poll…';
+  else s = `on · answered ${r.served} read(s) · last from 0x${(r.lastReq || 0).toString(16).toUpperCase()} ` +
+           `(DID 0x${(r.lastDid || 0).toString(16).toUpperCase()}) on bus ${'AB'[r.lastBus] || '?'}`;
+  $('#rdcStat').textContent = s;
+}
+function rdcPayload() {
+  const pressure = [], temp = [];
+  for (let i = 0; i < 4; i++) { pressure.push(+$(`#rdcP${i}`).value); temp.push(+$(`#rdcT${i}`).value); }
+  return { enabled: $('#rdcEnable').checked, pressure, temp };
+}
+$('#rdcApply').onclick = () => api('/api/rdc', rdcPayload()).then(() => toast('RDC updated'));
+$('#rdcEnable').onchange = () => api('/api/rdc', rdcPayload());
 
 // ------------------------------------------------------------------ sniffer
 const SN = {

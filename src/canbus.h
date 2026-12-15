@@ -29,3 +29,4 @@ extern volatile uint32_t g_sniffDrops;
 typedef void (*RxHook)(const Frame &);
 void canSetRxHook(RxHook h);     // self test
 void canSetDiagHook(RxHook h);   // UDS client
+void canSetRespHook(RxHook h);   // UDS responder (RDC emulation)

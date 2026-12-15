@@ -33,6 +33,12 @@ void settingsLoad() {
   // keys renamed in 0.1.2 so the new default (send KL15 on power-up) also applies to boards with saved settings
   s.autostart = prefs.getBool("autoTx", true);
   s.autoIgnition = prefs.getString("autoIgn2", "kl15");
+  s.rdcEmulate = prefs.getBool("rdcEmu", false);
+  for (int i = 0; i < 4; i++) {
+    char k[8];
+    snprintf(k, sizeof k, "rdcP%d", i); s.rdcPressure[i] = prefs.getUShort(k, 2500);
+    snprintf(k, sizeof k, "rdcT%d", i); s.rdcTemp[i] = (int8_t)prefs.getChar(k, 25);
+  }
   prefs.end();
   if (s.apPass.length() < 8) s.apPass = "wakeybench";
 }
@@ -56,6 +62,12 @@ void settingsSave() {
   prefs.putString("profile", s.profile);
   prefs.putBool("autoTx", s.autostart);
   prefs.putString("autoIgn2", s.autoIgnition);
+  prefs.putBool("rdcEmu", s.rdcEmulate);
+  for (int i = 0; i < 4; i++) {
+    char k[8];
+    snprintf(k, sizeof k, "rdcP%d", i); prefs.putUShort(k, s.rdcPressure[i]);
+    snprintf(k, sizeof k, "rdcT%d", i); prefs.putChar(k, s.rdcTemp[i]);
+  }
   prefs.end();
 }
 

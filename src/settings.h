@@ -18,6 +18,11 @@ struct Settings {
   String profile = "bmw-f-zgw-bench";
   bool autostart = true;       // start sending on power-up
   String autoIgnition = "kl15"; // ignition state on power-up ("" = profile default)
+
+  // RDC / TPMS emulation (answer the KOMBI/HU tyre-pressure UDS reads)
+  bool rdcEmulate = false;
+  uint16_t rdcPressure[4] = {2500, 2500, 2500, 2500};  // mbar (bar*1000), FL FR RL RR
+  int8_t rdcTemp[4] = {25, 25, 25, 25};                // °C
 };
 
 extern Settings g_settings;

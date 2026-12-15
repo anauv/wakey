@@ -1,1 +1,330 @@
-{"12F":{"m":"CAS/FEM","n":"KLEMMEN"},"130":{"m":"CAS/FEM","n":"Terminal status (legacy)"},"163":{"m":"DSC","n":"TLT_RW"},"180":{"m":"SAS (steering angle)","n":"XVIEW"},"197":{"m":"GWS (gear selector)","n":"ST_GWS"},"199":{"m":"DSC/ICM","n":"Vehicle_Longitudinal_Acceleration"},"19A":{"m":"DSC/ICM","n":"Vehicle_Lateral_Acceleration"},"19F":{"m":"ICM","n":"VYAW_VEH"},"1A1":{"m":"ICM","n":"V_VEH"},"1C4":{"m":"DSC/ICM","n":"DISTANCE_1"},"1C5":{"m":"DSC/ICM","n":"DISTANCE_2"},"1EE":{"m":"SZL (steering column)","n":"MFL buttons"},"1F6":{"m":"FRM/BDC","n":"Turn indicators"},"202":{"m":"FRM/BDC","n":"Dimmer"},"21A":{"m":"FRM/BDC","n":"Lights"},"21E":{"m":"NVE (night vision)","n":"STAT_NIVI"},"21F":{"m":"DSC/ICM","n":"STAT_OBJ_COOR"},"23F":{"m":"DSC","n":"ST_PRMSN_IBRK"},"253":{"m":"DME","n":"Sport displays"},"254":{"m":"DSC","n":"AVL_RPM_WHL"},"28A":{"m":"FRM/BDC","n":"OP_PUBU_NIVI"},"291":{"m":"Head unit","n":"Unit/format settings"},"2A5":{"m":"JBBF/FEM","n":"BRIG_SURR"},"2BB":{"m":"DSC/ICM","n":"DIST_VEH"},"2C1":{"m":"PDC/REM","n":"ST_PDC_ACT"},"2C4":{"m":"DME","n":"Fuel consumption"},"2CA":{"m":"KOMBI","n":"Outside temp"},"2DC":{"m":"EMF (park brake)","n":"ST_VEHSS_PBRK"},"2ED":{"m":"DSC","n":"ST_VHSS"},"2F3":{"m":"SAS (steering angle)","n":"Display_Forecast_2"},"2F7":{"m":"KOMBI","n":"Units"},"2F8":{"m":"KOMBI","n":"Time/date"},"2FB":{"m":"Head unit","n":"RQ_VSW"},"2FD":{"m":"VSW (video switch)","n":"ST_VSW"},"301":{"m":"SAS (steering angle)","n":"STEA_FTAX_WHL"},"302":{"m":"SAS (steering angle)","n":"STEA_FTAX_EFFV"},"330":{"m":"KOMBI","n":"Mileage/range"},"338":{"m":"KOMBI","n":"CC_DISP"},"34E":{"m":"Head unit","n":"NAV_SYS_INF"},"34F":{"m":"EMF (park brake)","n":"Park brake"},"351":{"m":"DME","n":"DT_BAT"},"369":{"m":"DSC","n":"ST_TYR"},"36A":{"m":"FRM/BDC","n":"ST_FLA"},"380":{"m":"CAS/FEM","n":"VIN (not used on F)"},"381":{"m":"DME","n":"ELKTR_M_OEL_MESS"},"388":{"m":"CAS/FEM","n":"Vehicle type"},"393":{"m":"KOMBI","n":"LCD_BRIG_CLCTR"},"39E":{"m":"Head unit","n":"Set time/date"},"3A0":{"m":"JBBF/FEM","n":"Vehicle condition"},"3A5":{"m":"ZGW","n":"SLRDI_GLB_FZM"},"3A7":{"m":"ICM","n":"SU_SW_DRDY"},"3AE":{"m":"Head unit","n":"RQ_ACTVN_FN_PKG"},"3B0":{"m":"FRM/BDC","n":"STAT_GANG_RUECKWAERTS"},"3B3":{"m":"DME","n":"POWERMGMT_CTR_COS"},"3C":{"m":"ZGW","n":"ST_VEH_COND"},"3F9":{"m":"DME","n":"DT_PT_2"},"3FB":{"m":"DME","n":"DT_PT_1"},"3FD":{"m":"EGS","n":"Gear display"},"42E":{"m":"DME","n":"ST_MDRV_2"},"42F":{"m":"Head unit","n":"CONF_MDRV_2"},"435":{"m":"DME","n":"MEASMT_EOI"},"45B":{"m":"Head unit","n":"CONF_INT_AMB_LIGHT"},"45C":{"m":"FRM/BDC","n":"ST_INT_AMB_LIGTH"},"501":{"m":"ACSM (airbag)","n":"NM_ACSM"},"510":{"m":"ZGW","n":"NM_ZGW"},"512":{"m":"DME","n":"NM_DME"},"518":{"m":"EGS","n":"NM_EGS"},"519":{"m":"VTG (transfer case)","n":"NM_VTG"},"52A":{"m":"EMF (park brake)","n":"NM_EMF"},"55E":{"m":"GWS (gear selector)","n":"NM_GWS"},"560":{"m":"KOMBI","n":"NM_KOMBI"},"5C0":{"m":"CAS/FEM","n":"Check-control / service"},"A1":{"m":"Faceplate","n":"Mute / eject"},"A2":{"m":"Faceplate","n":"Preset buttons"},"A3":{"m":"Faceplate","n":"Seek prev/next"},"A5":{"m":"DME","n":"TORQ_CRSH_1"},"BF":{"m":"ZBE (controller)","n":"Touchpad"},"D9":{"m":"DME","n":"ANG_ACPD"},"DE":{"m":"DME","n":"DISP_M_SYS"},"F1":{"m":"Faceplate","n":"Volume knob"},"F3":{"m":"DME","n":"DISP_RPM_PT"}}
+{
+"12F": {
+"m": "CAS/FEM",
+"n": "KLEMMEN"
+},
+"130": {
+"m": "CAS/FEM",
+"n": "Terminal status (legacy)"
+},
+"163": {
+"m": "DSC",
+"n": "TLT_RW"
+},
+"180": {
+"m": "SAS (steering angle)",
+"n": "XVIEW"
+},
+"197": {
+"m": "GWS (gear selector)",
+"n": "ST_GWS"
+},
+"199": {
+"m": "DSC/ICM",
+"n": "Vehicle_Longitudinal_Acceleration"
+},
+"19A": {
+"m": "DSC/ICM",
+"n": "Vehicle_Lateral_Acceleration"
+},
+"19F": {
+"m": "ICM",
+"n": "VYAW_VEH"
+},
+"1A1": {
+"m": "ICM",
+"n": "V_VEH"
+},
+"1C4": {
+"m": "DSC/ICM",
+"n": "DISTANCE_1"
+},
+"1C5": {
+"m": "DSC/ICM",
+"n": "DISTANCE_2"
+},
+"1EE": {
+"m": "SZL (steering column)",
+"n": "MFL buttons"
+},
+"1F6": {
+"m": "FRM/BDC",
+"n": "Turn indicators"
+},
+"202": {
+"m": "FRM/BDC",
+"n": "Dimmer"
+},
+"21A": {
+"m": "FRM/BDC",
+"n": "Lights"
+},
+"21E": {
+"m": "NVE (night vision)",
+"n": "STAT_NIVI"
+},
+"21F": {
+"m": "DSC/ICM",
+"n": "STAT_OBJ_COOR"
+},
+"23F": {
+"m": "DSC",
+"n": "ST_PRMSN_IBRK"
+},
+"253": {
+"m": "DME",
+"n": "Sport displays"
+},
+"254": {
+"m": "DSC",
+"n": "AVL_RPM_WHL"
+},
+"28A": {
+"m": "FRM/BDC",
+"n": "OP_PUBU_NIVI"
+},
+"291": {
+"m": "Head unit",
+"n": "Unit/format settings"
+},
+"2A5": {
+"m": "JBBF/FEM",
+"n": "BRIG_SURR"
+},
+"2BB": {
+"m": "DSC/ICM",
+"n": "DIST_VEH"
+},
+"2C1": {
+"m": "PDC/REM",
+"n": "ST_PDC_ACT"
+},
+"2C4": {
+"m": "DME",
+"n": "Fuel consumption"
+},
+"2CA": {
+"m": "KOMBI",
+"n": "Outside temp"
+},
+"2DC": {
+"m": "EMF (park brake)",
+"n": "ST_VEHSS_PBRK"
+},
+"2ED": {
+"m": "DSC",
+"n": "ST_VHSS"
+},
+"2F3": {
+"m": "SAS (steering angle)",
+"n": "Display_Forecast_2"
+},
+"2F7": {
+"m": "KOMBI",
+"n": "Units"
+},
+"2F8": {
+"m": "KOMBI",
+"n": "Time/date"
+},
+"2FB": {
+"m": "Head unit",
+"n": "RQ_VSW"
+},
+"2FD": {
+"m": "VSW (video switch)",
+"n": "ST_VSW"
+},
+"301": {
+"m": "SAS (steering angle)",
+"n": "STEA_FTAX_WHL"
+},
+"302": {
+"m": "SAS (steering angle)",
+"n": "STEA_FTAX_EFFV"
+},
+"330": {
+"m": "KOMBI",
+"n": "Mileage/range"
+},
+"338": {
+"m": "KOMBI",
+"n": "CC_DISP"
+},
+"34E": {
+"m": "Head unit",
+"n": "NAV_SYS_INF"
+},
+"34F": {
+"m": "EMF (park brake)",
+"n": "Park brake"
+},
+"351": {
+"m": "DME",
+"n": "DT_BAT"
+},
+"369": {
+"m": "DSC",
+"n": "ST_TYR"
+},
+"36A": {
+"m": "FRM/BDC",
+"n": "ST_FLA"
+},
+"380": {
+"m": "CAS/FEM",
+"n": "VIN (not used on F)"
+},
+"381": {
+"m": "DME",
+"n": "ELKTR_M_OEL_MESS"
+},
+"388": {
+"m": "CAS/FEM",
+"n": "Vehicle type"
+},
+"393": {
+"m": "KOMBI",
+"n": "LCD_BRIG_CLCTR"
+},
+"39E": {
+"m": "Head unit",
+"n": "Set time/date"
+},
+"3A0": {
+"m": "JBBF/FEM",
+"n": "Vehicle condition"
+},
+"3A5": {
+"m": "ZGW",
+"n": "SLRDI_GLB_FZM"
+},
+"3A7": {
+"m": "ICM",
+"n": "SU_SW_DRDY"
+},
+"3AE": {
+"m": "Head unit",
+"n": "RQ_ACTVN_FN_PKG"
+},
+"3B0": {
+"m": "FRM/BDC",
+"n": "STAT_GANG_RUECKWAERTS"
+},
+"3B3": {
+"m": "DME",
+"n": "POWERMGMT_CTR_COS"
+},
+"3C": {
+"m": "ZGW",
+"n": "ST_VEH_COND"
+},
+"3F9": {
+"m": "DME",
+"n": "DT_PT_2"
+},
+"3FB": {
+"m": "DME",
+"n": "DT_PT_1"
+},
+"3FD": {
+"m": "EGS",
+"n": "Gear display"
+},
+"42E": {
+"m": "DME",
+"n": "ST_MDRV_2"
+},
+"42F": {
+"m": "Head unit",
+"n": "CONF_MDRV_2"
+},
+"435": {
+"m": "DME",
+"n": "MEASMT_EOI"
+},
+"45B": {
+"m": "Head unit",
+"n": "CONF_INT_AMB_LIGHT"
+},
+"45C": {
+"m": "FRM/BDC",
+"n": "ST_INT_AMB_LIGTH"
+},
+"501": {
+"m": "ACSM (airbag)",
+"n": "NM_ACSM"
+},
+"510": {
+"m": "ZGW",
+"n": "NM_ZGW"
+},
+"512": {
+"m": "DME",
+"n": "NM_DME"
+},
+"518": {
+"m": "EGS",
+"n": "NM_EGS"
+},
+"519": {
+"m": "VTG (transfer case)",
+"n": "NM_VTG"
+},
+"52A": {
+"m": "EMF (park brake)",
+"n": "NM_EMF"
+},
+"55E": {
+"m": "GWS (gear selector)",
+"n": "NM_GWS"
+},
+"560": {
+"m": "KOMBI",
+"n": "NM_KOMBI"
+},
+"5C0": {
+"m": "CAS/FEM",
+"n": "Check-control / service"
+},
+"A1": {
+"m": "Faceplate",
+"n": "Mute / eject"
+},
+"A2": {
+"m": "Faceplate",
+"n": "Preset buttons"
+},
+"A3": {
+"m": "Faceplate",
+"n": "Seek prev/next"
+},
+"A5": {
+"m": "DME",
+"n": "TORQ_CRSH_1"
+},
+"BF": {
+"m": "ZBE (controller)",
+"n": "Touchpad"
+},
+"D9": {
+"m": "DME",
+"n": "ANG_ACPD"
+},
+"DE": {
+"m": "DME",
+"n": "DISP_M_SYS"
+},
+"F1": {
+"m": "Faceplate",
+"n": "Volume knob"
+},
+"F3": {
+"m": "DME",
+"n": "DISP_RPM_PT"
+},
+"620": {
+"n": "RDC response (tyre pressure)",
+"m": "RDC"
+}
+}
