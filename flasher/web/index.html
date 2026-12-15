@@ -3,76 +3,272 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wakey Flasher</title>
-<meta name="description" content="Flash Wakey onto a LilyGO T-2CAN-FD from your browser.">
+<title>Wakey</title>
+<meta name="description" content="Wakey: ignition/CAS simulator and dual-bus CAN sniffer for BMW benches, on the LilyGO T-2CAN-FD. Flash it from your browser.">
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 <style>
-  :root { --bg:#0e1013; --panel:#171a1f; --line:#2a2f38; --text:#e6e8eb; --dim:#8a929e; --accent:#ff8a1f; --accent2:#2f9bff; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --panel:#fff; --line:#dde1e6; --text:#16191d; --dim:#5d6672; } }
+  :root { --bg:#0e1013; --panel:#171a1f; --panel2:#1f232a; --line:#2a2f38; --text:#e6e8eb; --dim:#8a929e; --accent:#ff8a1f; --accent2:#2f9bff; --ok:#34c77b; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --panel:#fff; --panel2:#f0f2f5; --line:#dde1e6; --text:#16191d; --dim:#5d6672; --accent2:#1f6fd1; } }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 28px; margin: 0 0 4px; } h1 span { color: var(--accent); }
-  .sub { color: var(--dim); margin: 0 0 28px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-  .card h2 { font-size: 17px; margin: 0 0 6px; }
-  .card p { margin: 0 0 14px; color: var(--dim); }
-  .row { display: flex; gap: 14px; flex-wrap: wrap; }
-  .row .card { flex: 1 1 300px; }
-  esp-web-install-button button, .btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 8px; border: 0; cursor: pointer; background: var(--accent); color: #111; }
-  .upd esp-web-install-button button { background: var(--accent2); color: #fff; }
-  ol { padding-left: 20px; margin: 0; } li { margin: 4px 0; }
-  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   a { color: var(--accent2); }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+  nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .in { max-width: 980px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 18px; align-items: center; overflow-x: auto; white-space: nowrap; }
+  nav b { font-size: 17px; margin-right: auto; } nav b span { color: var(--accent); }
+  nav a { color: var(--dim); text-decoration: none; font-size: 14px; } nav a:hover { color: var(--text); }
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px 64px; }
+  section { padding-top: 36px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 32px 0 8px; } h1 span { color: var(--accent); }
+  h2 { font-size: 23px; margin: 0 0 6px; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  .lead { font-size: 17px; color: var(--dim); max-width: 760px; margin: 0 0 20px; }
+  .sub { color: var(--dim); margin: 0 0 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .card p { margin: 0 0 10px; } .card p:last-child { margin-bottom: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid .card { margin: 0; }
+  .feat h3 { display: flex; gap: 8px; align-items: center; }
+  .feat h3 i { font-style: normal; color: var(--accent); }
+  .feat p { color: var(--dim); }
+  esp-web-install-button button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 8px; border: 0; cursor: pointer; background: var(--accent); color: #111; }
+  .upd esp-web-install-button button { background: var(--accent2); color: #fff; }
   .warn { border-color: var(--accent); }
+  .muted { color: var(--dim); }
+  ol, ul { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel2); color: var(--dim); font-weight: 600; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  .schem { display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; }
+  .schem img { display: block; width: 100%; min-width: 760px; height: auto; }
+  .key { border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--panel); border-radius: 0 10px 10px 0; margin: 10px 0; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--panel2); border: 1px solid var(--line); }
+  .a { color: var(--accent); } .b { color: var(--accent2); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 10px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #111; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 20px 16px; text-align: center; color: var(--dim); font-size: 13px; }
   #ver { font-family: ui-monospace, Menlo, monospace; }
+  @media (max-width: 600px) { h1 { font-size: 27px; } nav a.opt { display: none; } }
 </style>
 </head>
 <body>
+<nav><div class="in">
+  <b><span>◉</span> Wakey</b>
+  <a href="#flash">Flash</a>
+  <a href="#wiring">Wiring</a>
+  <a href="#wifi">Wi-Fi</a>
+  <a href="#use" class="opt">Using it</a>
+  <a href="https://github.com/anauv/wakey">GitHub</a>
+</div></nav>
+
 <main>
-  <h1><span>◉</span> Wakey flasher</h1>
-  <p class="sub">Flash Wakey onto a LilyGO T-2CAN-FD straight from your browser. Works on Windows, macOS and Linux, with no install. Version <span id="ver">…</span></p>
+  <!-- ============================================================ intro -->
+  <h1><span>◉</span> Wakey wakes up your BMW bench.</h1>
+  <p class="lead">An ignition and CAS simulator with a dual-bus CAN sniffer for BMW test benches. Wakey runs on a <b>LilyGO T-2CAN-FD</b>. It stands in for the CAS so that a ZGW, KOMBI and head unit come alive on your desk, and you control everything from a web page over Wi-Fi.</p>
 
-  <div class="card warn" id="nosupport" hidden>
-    <h2>Your browser can't flash</h2>
-    <p>Web flashing needs Web Serial: use <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a desktop computer. Or download the offline flasher for your OS from the <a href="https://github.com/anauv/wakey/releases/latest">releases page</a>.</p>
+  <div class="grid">
+    <div class="card feat"><h3><i>🔑</i> Ignition</h3><p>Off · Radio · KL15 · Start · Running. Start cranks for 1.2 s and then runs. The bus is allowed to sleep after Off.</p></div>
+    <div class="card feat"><h3><i>⏱</i> Car signals</h3><p>Speed, rpm, gear, temperatures, fuel, lights, indicators and park brake. Alive counters and BMW CRC8 are filled in for you.</p></div>
+    <div class="card feat"><h3><i>🔍</i> Two-bus sniffer</h3><p>Both buses live in the browser. Changed bytes are highlighted, and a bit view shows which bits flip. Record to candump <code>.log</code>.</p></div>
+    <div class="card feat"><h3><i>⏯</i> Replay and inject</h3><p>Replay a capture from a real car, or send raw frames once or periodically. Wakey can skip the IDs it is already simulating.</p></div>
+    <div class="card feat"><h3><i>🧩</i> Profiles</h3><p>Every frame is defined in JSON, editable in the browser without recompiling. Included: F-series ZGW bench, F-series KOMBI only, E-series CAS3.</p></div>
+    <div class="card feat"><h3><i>📶</i> Wi-Fi + OTA</h3><p>Wakey runs its own access point or joins your workshop network as <code>wakey.local</code>. Firmware updates go over Wi-Fi.</p></div>
   </div>
 
-  <div class="row">
+  <!-- ============================================================ flash -->
+  <section id="flash">
+    <h2>Flash</h2>
+    <p class="sub">Straight from this page in <b>Chrome or Edge</b> on Windows, macOS or Linux. Nothing to install. Version <span id="ver">…</span></p>
+
+    <div class="card warn" id="nosupport" hidden>
+      <h3>Your browser can't flash</h3>
+      <p>Web flashing needs Web Serial. Use <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a desktop computer, or download the <a href="#offline">offline flasher</a>.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Full install</h3>
+        <p class="muted">The first time, or to start fresh. Writes the firmware, the web UI and the profiles. This resets settings and wipes your own profiles and logs.</p>
+        <esp-web-install-button manifest="manifest.json">
+          <button slot="activate">Install Wakey</button>
+          <span slot="unsupported"></span><span slot="not-allowed"></span>
+        </esp-web-install-button>
+      </div>
+      <div class="card upd">
+        <h3>Update firmware</h3>
+        <p class="muted">A newer firmware on a board that already runs Wakey. Keeps settings, profiles and logs. You can also update over Wi-Fi from <i>Settings → Firmware update</i>.</p>
+        <esp-web-install-button manifest="manifest-update.json">
+          <button slot="activate">Update firmware</button>
+          <span slot="unsupported"></span><span slot="not-allowed"></span>
+        </esp-web-install-button>
+      </div>
+    </div>
+
     <div class="card">
-      <h2>Full install</h2>
-      <p>The first time, or to start fresh. Writes firmware, web UI and profiles. Resets settings and wipes your own profiles and logs.</p>
-      <esp-web-install-button manifest="manifest.json">
-        <button slot="activate">Install Wakey</button>
-        <span slot="unsupported"></span><span slot="not-allowed"></span>
-      </esp-web-install-button>
+      <ol class="steps">
+        <li>Connect the T-2CAN-FD to your computer with a USB-C <b>data</b> cable.</li>
+        <li>Click a button above and pick the board's port: <code>COMx</code> on Windows, <code>usbmodem…</code> on macOS, <code>ttyACM0</code> on Linux.</li>
+        <li>If no port shows up or flashing fails: hold <b>BOOT</b>, tap <b>RST</b>, release <b>BOOT</b> and try again.</li>
+        <li>When it's done, press <b>RST</b>, then <a href="#wifi">connect over Wi-Fi</a>.</li>
+      </ol>
     </div>
-    <div class="card upd">
-      <h2>Update firmware</h2>
-      <p>A newer firmware on a board that already runs Wakey. Keeps settings, profiles and logs. You can also update over Wi-Fi from <i>Settings → Firmware update</i>.</p>
-      <esp-web-install-button manifest="manifest-update.json">
-        <button slot="activate">Update firmware</button>
-        <span slot="unsupported"></span><span slot="not-allowed"></span>
-      </esp-web-install-button>
+
+    <div class="card" id="offline">
+      <h3>Offline flasher</h3>
+      <p class="muted">No Chrome, or no internet on the bench PC? Download the zip for your OS from the <a href="https://github.com/anauv/wakey/releases/latest">releases page</a>. It contains esptool and the images, and a menu with 1 full install, 2 update firmware, 3 erase.</p>
+      <div class="tablewrap"><table>
+        <tr><th>OS</th><th>Zip</th><th>Run</th></tr>
+        <tr><td>Windows 10/11</td><td><code>wakey-flasher-windows.zip</code></td><td>double-click <code>flash.bat</code></td></tr>
+        <tr><td>macOS</td><td><code>wakey-flasher-macos.zip</code></td><td>double-click <code>flash.command</code>. If macOS blocks it: right-click → Open</td></tr>
+        <tr><td>Linux</td><td><code>wakey-flasher-linux.zip</code></td><td><code>./flash.sh</code> (you need to be in the <code>dialout</code> group)</td></tr>
+      </table></div>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>How to</h2>
-    <ol>
-      <li>Connect the T-2CAN-FD to your computer with a USB-C <b>data</b> cable.</li>
-      <li>Click a button above and pick the board's port. On Windows it shows as <code>COMx</code>; on macOS as <code>usbmodem…</code>; on Linux as <code>ttyACM0</code>.</li>
-      <li>If no port shows up or flashing fails: hold <b>BOOT</b>, tap <b>RST</b>, release <b>BOOT</b> and try again.</li>
-      <li>When it's done, press <b>RST</b>. Join Wi-Fi <code>Wakey-XXXX</code> (password <code>wakeybench</code>) and open <a href="http://192.168.4.1">http://192.168.4.1</a>.</li>
-    </ol>
-  </div>
+  <!-- ============================================================ wiring -->
+  <section id="wiring">
+    <h2>Wiring</h2>
+    <p class="sub">The diagram shows an F-series bench with a ZGW. Click it to open it full size.</p>
+    <a class="schem" href="wiring.svg" target="_blank"><img src="wiring.svg" alt="Wakey bench wiring diagram: T-2CAN-FD bus A to K-CAN2 with the ZGW and head unit, bus B to PT-CAN with the ZGW and KOMBI"></a>
 
-  <div class="card">
-    <h2>Offline flasher</h2>
-    <p>No Chrome, or no internet on the bench PC? The <a href="https://github.com/anauv/wakey/releases/latest">releases page</a> has a ready-to-run zip for Windows, macOS and Linux. Each zip contains esptool and the images: just run <code>flash.bat</code>, <code>flash.command</code> or <code>flash.sh</code>.</p>
-    <p>Project, wiring diagram and docs: <a href="https://github.com/anauv/wakey">github.com/anauv/wakey</a></p>
-  </div>
+    <div class="key"><b>SGND A and SGND B must go to KL31.</b> Both CAN channels on the T-2CAN-FD are galvanically isolated. Without SGND the bus has no ground reference and nothing works, even when the board is powered from the same supply.</div>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <h3>Which bus goes where (F-series)</h3>
+        <div class="tablewrap"><table>
+          <tr><th>Wakey</th><th>BMW bus</th><th>On it</th></tr>
+          <tr><td><span class="pill a">Bus A</span></td><td>K-CAN2, 500 kbit/s</td><td>CAS4 (simulated by Wakey), ZGW, NBT / NBT EVO, F20/F30 CIC</td></tr>
+          <tr><td><span class="pill b">Bus B</span></td><td>PT-CAN, 500 kbit/s</td><td>KOMBI, DME, DSC, EGS, ZGW</td></tr>
+          <tr><td class="muted">–</td><td>K-CAN, 100 kbit/s</td><td class="muted">F10 CIC and comfort modules, fed by the ZGW</td></tr>
+        </table></div>
+        <p class="muted" style="margin-top:8px">E-series (CAS3): bus A goes to K-CAN at 100 kbit/s, and bus B to PT-CAN.</p>
+      </div>
+      <div class="card">
+        <h3>T-2CAN-FD terminals (each channel)</h3>
+        <div class="tablewrap"><table>
+          <tr><th>Terminal</th><th>Connect to</th></tr>
+          <tr><td><code>CANH</code></td><td>CAN-High</td></tr>
+          <tr><td><code>CANL</code></td><td>CAN-Low</td></tr>
+          <tr><td><code>SGND</code></td><td><b>KL31. Required.</b></td></tr>
+          <tr><td><code>DGND</code></td><td>Optional: chassis or cable shield</td></tr>
+        </table></div>
+        <p class="muted" style="margin-top:8px">Power: the 2-pin screw terminal takes 7–28 V and is reverse-protected. USB-C also works for a first look.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>KOMBI connector A71*1B (F10 / F20 / F30)</h3>
+        <div class="tablewrap"><table>
+          <tr><th>Pin</th><th>Signal</th><th>Colour</th></tr>
+          <tr><td>1</td><td>KL30B</td><td></td></tr>
+          <tr><td>2</td><td>KL30</td><td></td></tr>
+          <tr><td>6</td><td>PT-CAN H</td><td>BL/RT</td></tr>
+          <tr><td>7 / 8</td><td>KL31</td><td>BR</td></tr>
+          <tr><td>11</td><td>15WUP (KL15 wake). Needs +12 V</td><td></td></tr>
+          <tr><td>12</td><td>PT-CAN L</td><td>RT</td></tr>
+        </table></div>
+        <p class="muted" style="margin-top:8px">Checked in TIS. Put +12 V on pin 11, either straight from KL30 or switched by the Wakey relay output on GPIO4.</p>
+      </div>
+      <div class="card">
+        <h3>Termination</h3>
+        <p>Each Wakey channel has a <b>fixed 120 Ω</b> terminator. With everything powered off, measure CAN-H to CAN-L on your harness <i>without</i> Wakey:</p>
+        <div class="tablewrap"><table>
+          <tr><th>You measure</th><th>Do this</th></tr>
+          <tr><td>~120 Ω</td><td>Connect Wakey. You get ~60 Ω ✔</td></tr>
+          <tr><td>~60 Ω</td><td>Usually fine on a short bench (~40 Ω). If you see errors, remove the board's resistor (RZ2 = A, RZ1 = B).</td></tr>
+          <tr><td>open</td><td>Add 120 Ω at the far end</td></tr>
+        </table></div>
+        <p class="muted" style="margin-top:8px">K-CAN2 colours: H GE/RT, L GE/BR. Twist each pair and keep stubs short.</p>
+      </div>
+    </div>
+    <p class="muted">Full details, including E-series, the KOMBI-only setup and relay outputs: <a href="https://github.com/anauv/wakey/blob/main/docs/WIRING.md">docs/WIRING.md</a>.</p>
+  </section>
+
+  <!-- ============================================================ wifi -->
+  <section id="wifi">
+    <h2>Connect over Wi-Fi</h2>
+    <p class="sub">Wakey serves its own web interface. It starts as a Wi-Fi access point, and you can later let it join your workshop network.</p>
+
+    <div class="card warn">
+      <h3>📡 Fit the antenna first</h3>
+      <p>The T-2CAN-FD uses the ESP32-S3-WROOM-<b>1U</b>, which has no antenna on the module. Plug a 2.4 GHz antenna into the small <b>U.FL connector</b> next to the module. Without it, Wi-Fi only reaches a few centimetres.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1 · Its own access point (default)</h3>
+        <ol class="steps">
+          <li>Power the board (12 V or USB-C). After a few seconds a Wi-Fi network called <code>Wakey-XXXX</code> appears. XXXX is unique to each board.</li>
+          <li>Join it with the password <code>wakeybench</code>.</li>
+          <li>Open <a href="http://192.168.4.1">http://192.168.4.1</a>.</li>
+        </ol>
+        <p class="muted">Phones may warn that this network has "no internet". Choose to stay connected. Turning mobile data off briefly also helps.</p>
+      </div>
+      <div class="card">
+        <h3>2 · Join your workshop network</h3>
+        <ol class="steps">
+          <li>Connect to Wakey's own access point as in step 1.</li>
+          <li>Go to <b>Settings → Wi-Fi</b>, set <i>Mode</i> to <i>Join my network</i>, and enter the network name (SSID) and password. 2.4 GHz only.</li>
+          <li>Click <b>Save &amp; reboot</b>, then reconnect your laptop or phone to your normal network.</li>
+          <li>Open <a href="http://wakey.local">http://wakey.local</a>. If that name doesn't resolve, use the IP address your router gave Wakey.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Can't find it?</h3>
+        <ul>
+          <li>If Wakey can't join your network within about 15 s, it falls back to its own <code>Wakey-XXXX</code> access point. You can always get back in that way.</li>
+          <li>Find the IP address in your router's client list, or in the serial log: connect USB and open a terminal at 115200 baud. Wakey prints its address at start-up.</li>
+          <li><code>wakey.local</code> works on macOS, iOS, Linux and Windows 10/11. Some Android phones don't resolve <code>.local</code> names; use the IP there.</li>
+          <li>The hostname is configurable. If you set it to <code>bench1</code>, the address becomes <code>bench1.local</code>. That's handy with several Wakeys.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Reset Wi-Fi and settings</h3>
+        <p>Forgot the password, or locked out? <b>Hold the BOOT button for 6 seconds</b>, then release it. All settings go back to default: access point <code>Wakey-XXXX</code>, password <code>wakeybench</code>, and the default bitrates. Profiles and logs are kept.</p>
+        <p class="muted">A short press on BOOT toggles sending on or off. That's useful without a phone nearby.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ use -->
+  <section id="use">
+    <h2>Using Wakey</h2>
+    <p class="sub">The web interface has seven tabs. Everything is live: changes go onto the bus immediately.</p>
+    <div class="grid">
+      <div class="card"><h3>Ignition</h3><p class="muted">Big ignition buttons and every control from the profile: speed, rpm, gear, temperatures, fuel, lights, indicators, park brake. Pressing an ignition button also switches sending on.</p></div>
+      <div class="card"><h3>Frames</h3><p class="muted">Every frame the profile sends, with live bytes and a note on what it does. Switch frames on or off, or move one to the other bus, while it runs.</p></div>
+      <div class="card"><h3>Sniffer</h3><p class="muted">One row per ID with change highlighting and the measured period, or a stream view. The filter takes <code>12F, 100-1FF, !3B4</code>. Click a row for the bit view. Record to a candump log.</p></div>
+      <div class="card"><h3>Send</h3><p class="muted">Raw frames once or periodically. Example check-control message: <code>5C0</code> <code>40 4D 00 29 FF FF FF FF</code> (seatbelt; use 28 instead of 29 to clear). The A↔B self test is here too.</p></div>
+      <div class="card"><h3>Replay</h3><p class="muted">Upload a candump <code>.log</code> (for example one captured in a real car with the ignition on) and replay it at any speed, optionally in a loop.</p></div>
+      <div class="card"><h3>Profile and Settings</h3><p class="muted">Edit profiles in the browser; they are validated before saving. Settings cover bitrates, listen-only (pure sniffing), bus names, Wi-Fi, power-up behaviour and OTA updates.</p></div>
+    </div>
+
+    <div class="card">
+      <h3>First run on the bench</h3>
+      <ol class="steps">
+        <li>Wire it as above. Don't forget <b>SGND → KL31</b>.</li>
+        <li>Open the web UI. If a banner says the bitrates don't match the profile, click <i>Apply &amp; reboot</i>.</li>
+        <li>Press <b>KL15</b>. The KOMBI and head unit should wake up. Press <b>START</b> to crank, then play with the sliders.</li>
+        <li>Nothing happens? Open the <b>Sniffer</b>. If you see TX frames but no RX from the modules, check SGND, H/L swap and termination. The bus pills at the top show the error state of each bus.</li>
+      </ol>
+    </div>
+  </section>
 </main>
+
+<footer>
+  Wakey is open source (MIT) · <a href="https://github.com/anauv/wakey">github.com/anauv/wakey</a> · Bench use only: frames that move distance counters can permanently change a KOMBI's odometer.<br>
+  BMW is a trademark of BMW AG. This project is not affiliated with BMW or LilyGO.
+</footer>
+
 <script>
   if (!('serial' in navigator)) document.getElementById('nosupport').hidden = false;
   fetch('manifest.json').then(r => r.json()).then(m => document.getElementById('ver').textContent = m.version).catch(() => {});

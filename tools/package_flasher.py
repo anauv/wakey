@@ -10,7 +10,7 @@
 
 Output:
   dist/wakey-flasher-windows.zip, -macos.zip, -linux.zip   offline flashers
-  dist/site/                                               web flasher (GitHub Pages)
+  dist/site/                                               project page + web flasher (GitHub Pages)
 """
 import argparse
 import glob
@@ -90,6 +90,7 @@ def build_site(images, out, version):
     site = os.path.join(out, "site")
     os.makedirs(site, exist_ok=True)
     shutil.copy(os.path.join(FLASHER, "web", "index.html"), site)
+    shutil.copy(os.path.join(ROOT, "hardware", "wiring.svg"), site)
     for img in IMAGES:
         shutil.copy(os.path.join(images, img), site)
     common = {"name": "Wakey", "version": version, "new_install_prompt_erase": False, "new_install_improv_wait_time": 0}

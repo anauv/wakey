@@ -2,6 +2,8 @@
 
 *Wakes up your BMW bench.*
 
+**Website, wiring, Wi-Fi setup and web flasher: [anauv.github.io/wakey](https://anauv.github.io/wakey/)**
+
 **An ignition and CAS simulator with a dual-bus CAN sniffer for BMW bench setups. It runs on the LilyGO T-2CAN-FD board.**
 
 Wakey stands in for the CAS on a test bench. It switches the ignition (off / radio / KL15 / start / running) and sends the periodic frames that bring a KOMBI and a head unit to life. It also sends basic car signals: speed, rpm, temperatures, fuel, gear, lights, indicators and the park brake. Both CAN channels can be sniffed at the same time from a web page served by the board over Wi-Fi.
