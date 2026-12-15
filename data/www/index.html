@@ -202,7 +202,7 @@
           <filter id="idbtnsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2.5" stdDeviation="3.5" flood-color="#000" flood-opacity=".7"/></filter>
           <filter id="idblur"><feGaussianBlur stdDeviation="4"/></filter>
           <filter id="idgrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0"/></filter>
-          <clipPath id="idpadclip"><circle cx="230" cy="452" r="130"/></clipPath>
+          <clipPath id="idpadclip"><circle cx="230" cy="446" r="136"/></clipPath>
         </defs>
 
         <!-- mounting bracket -->
@@ -214,41 +214,46 @@
         <rect x="38" y="42" width="384" height="646" rx="70" fill="none" stroke="#565c66" stroke-opacity=".35" stroke-width="1.5"/>
         <ellipse cx="230" cy="80" rx="166" ry="40" fill="url(#idreflect)"/>
 
-        <!-- top buttons: MEDIA/COM | MENU | MAP/NAV, split by two chrome strips -->
+        <!-- top buttons: MEDIA/COM | MENU | MAP/NAV, tops follow the domed face -->
         <g filter="url(#idbtnsh)">
-          <g class="hit" data-idc="media"><rect x="50" y="58" width="116" height="80" rx="16" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="108" cy="76" rx="48" ry="12" fill="url(#idspec)"/></g>
-          <g class="hit" data-idc="com"><rect x="50" y="146" width="116" height="84" rx="16" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="108" cy="164" rx="48" ry="12" fill="url(#idspec)"/></g>
-          <g class="hit" data-idc="menu"><rect x="183" y="58" width="94" height="172" rx="16" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="230" cy="78" rx="38" ry="12" fill="url(#idspec)"/></g>
-          <g class="hit" data-idc="map"><rect x="294" y="58" width="116" height="80" rx="16" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="352" cy="76" rx="48" ry="12" fill="url(#idspec)"/></g>
-          <g class="hit" data-idc="nav"><rect x="294" y="146" width="116" height="84" rx="16" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="352" cy="164" rx="48" ry="12" fill="url(#idspec)"/></g>
+          <g class="hit" data-idc="media"><path d="M46 144 L46 112 A64 64 0 0 1 110 48 L166 48 L166 144 Z" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="108" cy="70" rx="46" ry="11" fill="url(#idspec)"/></g>
+          <g class="hit" data-idc="com"><rect x="46" y="152" width="120" height="78" rx="14" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="106" cy="168" rx="46" ry="11" fill="url(#idspec)"/></g>
+          <g class="hit" data-idc="menu"><path d="M182 66 A96 96 0 0 1 278 66 L278 230 L182 230 Z" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="230" cy="70" rx="38" ry="11" fill="url(#idspec)"/></g>
+          <g class="hit" data-idc="map"><path d="M414 144 L414 112 A64 64 0 0 0 350 48 L294 48 L294 144 Z" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="352" cy="70" rx="46" ry="11" fill="url(#idspec)"/></g>
+          <g class="hit" data-idc="nav"><rect x="294" y="152" width="120" height="78" rx="14" fill="url(#idbtn)" stroke="#000" stroke-opacity=".5"/><ellipse cx="354" cy="168" rx="46" ry="11" fill="url(#idspec)"/></g>
         </g>
-        <rect x="170" y="60" width="9" height="168" rx="4" fill="url(#idstrip)"/>
-        <rect x="281" y="60" width="9" height="168" rx="4" fill="url(#idstrip)"/>
+        <rect x="170" y="56" width="8" height="174" rx="4" fill="url(#idstrip)"/>
+        <rect x="282" y="56" width="8" height="174" rx="4" fill="url(#idstrip)"/>
         <g pointer-events="none">
-          <text x="108" y="104" text-anchor="middle" class="hw-lbl sm">MEDIA</text>
-          <text x="108" y="196" text-anchor="middle" class="hw-lbl sm">COM</text>
-          <text x="230" y="116" text-anchor="middle" class="hw-lbl sm">MENU</text>
-          <text x="352" y="104" text-anchor="middle" class="hw-lbl sm">MAP</text>
-          <text x="352" y="196" text-anchor="middle" class="hw-lbl sm">NAV</text>
+          <text x="106" y="102" text-anchor="middle" class="hw-lbl sm">MEDIA</text>
+          <text x="106" y="197" text-anchor="middle" class="hw-lbl sm">COM</text>
+          <text x="230" y="120" text-anchor="middle" class="hw-lbl sm">MENU</text>
+          <text x="354" y="102" text-anchor="middle" class="hw-lbl sm">MAP</text>
+          <text x="354" y="197" text-anchor="middle" class="hw-lbl sm">NAV</text>
         </g>
 
         <!-- rotary: thin polished chrome ring + matte textured pad -->
         <g id="idKnob" title="Scroll or drag = rotate · click = OK">
-          <circle cx="230" cy="456" r="146" fill="#000" opacity=".5" filter="url(#idblur)"/>
-          <circle cx="230" cy="452" r="142" fill="url(#idring)"/>
-          <circle cx="230" cy="452" r="142" fill="none" stroke="#070809" stroke-width="1.5"/>
-          <path d="M150 358 A142 142 0 0 1 312 356" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" filter="url(#idblur)"/>
-          <path d="M310 548 A142 142 0 0 1 150 548" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" filter="url(#idblur)"/>
-          <circle cx="230" cy="452" r="130" fill="url(#idpad)" stroke="#000" stroke-width="1.5"/>
-          <circle cx="230" cy="452" r="130" fill="url(#idpadtop)"/>
-          <g clip-path="url(#idpadclip)"><rect x="100" y="322" width="260" height="260" filter="url(#idgrain)" opacity=".4"/></g>
-          <g fill="none" stroke="#9a9fa6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <g class="hit" data-idc="up"><circle cx="230" cy="356" r="28" fill="transparent" stroke="none"/><path d="M219 359 l11 -13 11 13"/></g>
-            <g class="hit" data-idc="down"><circle cx="230" cy="548" r="28" fill="transparent" stroke="none"/><path d="M219 545 l11 13 11 -13"/></g>
-            <g class="hit" data-idc="left"><circle cx="134" cy="452" r="28" fill="transparent" stroke="none"/><path d="M137 441 l-13 11 13 11"/></g>
-            <g class="hit" data-idc="right"><circle cx="326" cy="452" r="28" fill="transparent" stroke="none"/><path d="M323 441 l13 11 -13 11"/></g>
+          <circle cx="230" cy="450" r="154" fill="#000" opacity=".5" filter="url(#idblur)"/>
+          <circle cx="230" cy="446" r="150" fill="url(#idring)"/>
+          <circle cx="230" cy="446" r="150" fill="none" stroke="#070809" stroke-width="1.5"/>
+          <path d="M156 350 A150 150 0 0 1 326 348" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" filter="url(#idblur)"/>
+          <path d="M322 548 A150 150 0 0 1 150 548" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" filter="url(#idblur)"/>
+          <circle cx="230" cy="446" r="136" fill="url(#idpad)" stroke="#000" stroke-width="1.5"/>
+          <circle cx="230" cy="446" r="136" fill="url(#idpadtop)"/>
+          <g clip-path="url(#idpadclip)"><rect x="92" y="308" width="276" height="276" filter="url(#idgrain)" opacity=".4"/></g>
+          <!-- rotation ridges: the whole group spins while turning so you see the knob move -->
+          <g id="idRidges">
+            <circle cx="230" cy="446" r="122" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="9" stroke-dasharray="3 13.6" stroke-dashoffset="8.3" stroke-linecap="round"/>
+            <circle cx="230" cy="446" r="121" fill="none" stroke="#636974" stroke-width="8" stroke-dasharray="3 13.6" stroke-linecap="round"/>
           </g>
-          <circle class="hit" data-idc="ok" cx="230" cy="452" r="56" fill="transparent"/>
+          <g fill="none" stroke="#9a9fa6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <g class="hit" data-idc="up"><circle cx="230" cy="350" r="30" fill="transparent" stroke="none"/><path d="M218 353 l12 -14 12 14"/></g>
+            <g class="hit" data-idc="down"><circle cx="230" cy="542" r="30" fill="transparent" stroke="none"/><path d="M218 539 l12 14 12 -14"/></g>
+            <g class="hit" data-idc="left"><circle cx="134" cy="446" r="30" fill="transparent" stroke="none"/><path d="M137 434 l-14 12 14 12"/></g>
+            <g class="hit" data-idc="right"><circle cx="326" cy="446" r="30" fill="transparent" stroke="none"/><path d="M323 434 l14 12 -14 12"/></g>
+          </g>
+          <circle class="hit" data-idc="ok" cx="230" cy="446" r="58" fill="transparent"/>
         </g>
 
         <!-- bottom: BACK | OPTION in a recessed strip -->

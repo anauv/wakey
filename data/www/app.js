@@ -760,7 +760,7 @@ function idTurn(up) {
   api('/api/idrive', { rotate: up ? 4 : -4 }).catch(() => { });
   idShow(`rotate ${up ? 'CW' : 'CCW'}`);
 }
-makeKnob('#idKnob', null, 0, 0, up => idTurn(up), null);
+makeKnob('#idKnob', $('#idRidges'), 230, 446, up => idTurn(up), null);
 // Connect: start/stop the controller stream (0x264/0x267 + heartbeat)
 $('#idConnect').onchange = e => {
   api('/api/idrive', { enabled: e.target.checked, bus: idBus() });
