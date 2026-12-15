@@ -16,7 +16,9 @@
     {"key": "terminal", "label": "Ignition", "type": "select", "options": ["off", "radio", "kl15", "start", "running"], "default": "off"},
     {"key": "speed", "label": "Speed", "type": "slider", "min": 0, "max": 260, "step": 1, "default": 0, "unit": "km/h", "group": "Driving"},
     {"key": "rpm", "label": "Engine speed", "type": "slider", "min": 0, "max": 7000, "step": 50, "default": 800, "unit": "rpm", "group": "Driving"},
-    {"key": "gear", "label": "Gear", "type": "select", "options": ["P", "R", "N", "D", "S"], "group": "Driving", "default": "P"},
+    {"key": "gear", "label": "Gear", "type": "select", "options": ["P", "R", "N", "D", "S", "1", "2", "3", "4", "5", "6", "7", "8"], "group": "Driving", "default": "P"},
+    {"key": "power", "label": "Power", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 0, "unit": "%", "group": "Engine"},
+    {"key": "torque", "label": "Torque", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 0, "unit": "%", "group": "Engine"},
     {"key": "coolant", "label": "Coolant", "type": "slider", "min": -40, "max": 150, "step": 1, "default": 90, "unit": "°C", "group": "Engine"},
     {"key": "oil", "label": "Oil", "type": "slider", "min": -40, "max": 150, "step": 1, "default": 95, "unit": "°C", "group": "Engine"},
     {"key": "fuel", "label": "Fuel", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%", "group": "Engine"},
@@ -199,6 +201,19 @@
       ]
     },
     {
+      "name": "Sport displays (DME)",
+      "id": "0x253",
+      "bus": "B",
+      "period": 100,
+      "data": "00 00 00 00 00 00 00 00",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "DISP_SW_DRDY_S: the power and torque bars in the CID 'Sport Displays' app. Byte 0 = torque %, byte 2 = power %. Good for testing head-unit apps.",
+      "fields": [
+        {"type": "signal", "ctl": "torque", "start": 0, "len": 8},
+        {"type": "signal", "ctl": "power", "start": 16, "len": 8}
+      ]
+    },
+    {
       "name": "Powertrain data 2 (DME)",
       "id": "0x3F9",
       "bus": "B",
@@ -211,7 +226,7 @@
         {"type": "map", "ctl": "terminal", "start": 24, "len": 2, "values": [0, 0, 0, 1, 2]},
         {"type": "signal", "ctl": "coolant", "byte": 4, "offset": -48},
         {"type": "signal", "ctl": "oil", "byte": 5, "offset": -48},
-        {"type": "map", "ctl": "gear", "start": 48, "len": 4, "values": [3, 2, 1, 5, 5]},
+        {"type": "map", "ctl": "gear", "start": 48, "len": 4, "values": [3, 2, 1, 5, 5, 5, 6, 7, 8, 9, 10, 11, 12]},
         {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0xF1"}
       ]
     },
@@ -224,7 +239,8 @@
       "active": ["radio", "kl15", "start", "running"],
       "fields": [
         {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
-        {"type": "map", "ctl": "gear", "byte": 2, "values": ["0x20", "0x40", "0x60", "0x80", "0x81"]},
+        {"type": "map", "ctl": "gear", "byte": 2, "values": ["0x20", "0x40", "0x60", "0x80", "0x81", "0x81", "0x81", "0x81", "0x81", "0x81", "0x81", "0x81", "0x81"]},
+        {"type": "map", "ctl": "gear", "start": 32, "len": 4, "values": [0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8]},
         {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0xD6"}
       ]
     },
