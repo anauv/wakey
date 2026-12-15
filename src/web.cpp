@@ -4,6 +4,7 @@
 #include "settings.h"
 #include "uds.h"
 #include "rdc.h"
+#include "idrive.h"
 #include <AsyncJson.h>
 #include <ESPAsyncWebServer.h>
 #include <LittleFS.h>
@@ -92,7 +93,18 @@ static void setupRoutes() {
     JsonDocument d;
     engine::statusJson(d);
     rdc::statusJson(d["rdc"].to<JsonObject>());
+    idrive::statusJson(d["idrive"].to<JsonObject>());
     sendJson(req, d);
+  });
+  // ---- iDrive controller (ZBE) emulation
+  onJson("/api/idrive", [](AsyncWebServerRequest *req, JsonObject j) {
+    if (!j["enabled"].isNull() || !j["bus"].isNull())
+      idrive::configure(j["enabled"] | false, (uint8_t)(j["bus"] | 0));
+    if (!j["rotate"].isNull()) idrive::rotate((int16_t)j["rotate"].as<int>());
+    if (!j["cat"].isNull())
+      idrive::button((uint8_t)strtoul(j["cat"] | "0", nullptr, 16),
+                     (uint8_t)strtoul(j["sel"] | "0", nullptr, 16), j["down"] | false);
+    ok(req);
   });
   // ---- RDC / TPMS emulation (live, no reboot)
   onJson("/api/rdc", [](AsyncWebServerRequest *req, JsonObject j) {

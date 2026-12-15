@@ -34,7 +34,9 @@ state = {
     "mcpOscMHz": 40, "wifiMode": 0, "apSsid": "Wakey-MOCK", "staSsid": "", "hostname": "wakey", "autostart": True, "autoIgnition": "kl15",
     "rdc": {"enabled": False, "pressure": [2.5, 2.5, 2.5, 2.5], "temp": [25, 25, 25, 25],
             "served": 0, "lastDid": 0, "lastReq": 0, "lastBus": 0},
+    "idrive": {"enabled": False, "bus": 0, "sent": 0},
 }
+_id = {"rot": 0, "cat": 0, "sel": 0, "state": 0, "c264": 0, "c267": 0, "hb": 4, "last": 0.0}
 prof: Profile = None
 msg_state = []
 clients = set()
@@ -101,7 +103,7 @@ def status_json():
                 periodic=[dict(bus=p["bus"], id=p["id"], ext=p["ext"], data=" ".join(f"{x:02X}" for x in p["data"]), period=p["period"]) for p in state["periodic"]],
                 replay=state["replay"], selftest=state["selftest"],
                 uds=dict(busy=False, pending=0, results=state["uds"][-24:]),
-                rdc=state["rdc"])
+                rdc=state["rdc"], idrive=state["idrive"])
 
 
 _drive = {"target": 50.0, "dwell": 0.0, "last": 0.0}
@@ -131,11 +133,31 @@ def drive_step(now):
             v["gear"] = c["options"].index("D")
 
 
+def idrive_step(now):
+    r = state["idrive"]
+    if not r["enabled"] or now - _id["last"] < 0.1:
+        return
+    _id["last"] = now
+    bus = r["bus"]
+    v = 0x8000 + _id["rot"]; _id["rot"] = 0
+    frame(bus, 0x264, [0xE1, 0xFD, _id["c264"] & 0xFF, v & 0xFF, (v >> 8) & 0xFF, 0x1E], 1)
+    st = _id["state"]
+    frame(bus, 0x267, [0xE1, 0xFD, _id["c267"] & 0xFF, st, _id["cat"] if st else 0, _id["sel"] if st else 0], 1)
+    _id["c264"] = (_id["c264"] + 1) & 0xFF
+    _id["c267"] = (_id["c267"] + 1) & 0xFF
+    r["sent"] += 2
+    if round(now * 10) % 10 == 0:
+        frame(bus, 0x273, [0x1D, 0xE1, 0x00, 0xF0, 0xFF, 0x7F, 0xDE, _id["hb"] & 0xFF], 1)
+        frame(bus, 0x277, [0xE1, 0x9D, _id["hb"] & 0xFF, 0xFF], 1)
+        _id["hb"] = (_id["hb"] + 1) & 0xFF
+
+
 async def scheduler():
     fake_next = 0
     while True:
         await asyncio.sleep(0.005)
         now = time.monotonic()
+        idrive_step(now)
         if state["crank_until"] and time.time() >= state["crank_until"]:
             prof.values[prof.term] = [o.lower() for o in prof.term_opts].index(prof.p["ignition"].get("run", "running"))
             state["crank_until"] = 0
@@ -224,6 +246,19 @@ async def api(req):
         state["drive"] = on
         if on:
             state["sim"] = True
+        return ok()
+    if path == "/api/idrive":
+        r = state["idrive"]
+        if "enabled" in body or "bus" in body:
+            if "enabled" in body:
+                r["enabled"] = bool(body["enabled"])
+            r["bus"] = int(body.get("bus", r["bus"]))
+        if "rotate" in body:
+            _id["rot"] = max(-400, min(400, int(body["rotate"])))
+        if "cat" in body:
+            _id["cat"] = int(str(body.get("cat", "0")), 16)
+            _id["sel"] = int(str(body.get("sel", "0")), 16)
+            _id["state"] = 1 if body.get("down") else 0
         return ok()
     if path == "/api/rdc":
         r = state["rdc"]

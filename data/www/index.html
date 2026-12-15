@@ -46,7 +46,7 @@
   </div>
   <div class="card">
     <h3>Tyre pressure (TPMS/RDC)
-      <span class="hint">answers the cluster/CID tyre-pressure read — RDC must be coded present</span></h3>
+      <span class="hint">answers the KOMBI's tyre-pressure read — needs a KOMBI with RDC coded present (the KOMBI does the polling; nothing is sent until it asks)</span></h3>
     <label class="row"><input type="checkbox" id="rdcEnable"> Emulate RDC (answer UDS reads on 0x20)</label>
     <table class="rdc" id="rdcTable">
       <tr><th></th><th>Pressure (bar)</th><th>Temp (°C)</th></tr>
@@ -131,10 +131,10 @@
 <section id="tab-idrive" class="tab">
   <div class="card">
     <h3>iDrive controller <span class="hint">emulate the rotary controller (ZBE) — rotate, click and 5-way stick</span></h3>
-    <p class="banner err" style="position:static;margin:0 0 12px">⚠ Experimental. The ZBE rotary/button codes are not in a verified source, so these are best-guess frames (CIC/NBT). Test on your head unit; if a button does nothing, capture your real ZBE (0x67) in the Sniffer and send me the 0x264/0x267 bytes and I’ll lock them exact.</p>
+    <p class="hint" style="margin:0 0 12px">Decoded from a real ZBE capture. Turn <b>Connect</b> on first — it streams the controller (0x264/0x267 + heartbeat) so the head unit sees it; then rotate, click and use the stick. The rotary, OK and stick are confirmed; the 7 round-button <i>labels</i> are a best guess — if one is wrong, tell me what it does and I’ll remap it.</p>
     <div class="form" style="margin-bottom:12px">
       <label>Bus <select id="idBus"><option value="0">A</option><option value="1">B</option></select></label>
-      <label class="row" style="margin:0"><input type="checkbox" id="idConnect"> Keepalive (announce controller)</label>
+      <label class="row" style="margin:0"><input type="checkbox" id="idConnect"> Connect (stream controller)</label>
       <span class="hint" id="idMsg"></span>
     </div>
     <div class="idrive">

@@ -11,6 +11,7 @@
 #include "web.h"
 #include "uds.h"
 #include "rdc.h"
+#include "idrive.h"
 
 static void startWifi() {
   const Settings &s = g_settings;
@@ -83,6 +84,7 @@ void setup() {
   uds::begin();
   rdc::begin();
   rdc::configure(s.rdcEmulate, s.rdcPressure, s.rdcTemp);
+  idrive::begin();
   loadStartupProfile();
   startWifi();
   webBegin();

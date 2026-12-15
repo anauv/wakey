@@ -304,8 +304,8 @@
 "n": "TORQ_CRSH_1"
 },
 "BF": {
-"m": "ZBE (controller)",
-"n": "Touchpad"
+"n": "iDrive touchpad",
+"m": "iDrive (ZBE)"
 },
 "D9": {
 "m": "DME",
@@ -326,5 +326,21 @@
 "620": {
 "n": "RDC response (tyre pressure)",
 "m": "RDC"
+},
+"264": {
+"n": "iDrive rotary",
+"m": "iDrive (ZBE)"
+},
+"267": {
+"n": "iDrive buttons",
+"m": "iDrive (ZBE)"
+},
+"273": {
+"n": "iDrive heartbeat",
+"m": "iDrive (ZBE)"
+},
+"277": {
+"n": "iDrive heartbeat",
+"m": "iDrive (ZBE)"
 }
 }
