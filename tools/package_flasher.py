@@ -91,8 +91,11 @@ def build_site(images, out, version):
     os.makedirs(site, exist_ok=True)
     shutil.copy(os.path.join(FLASHER, "web", "index.html"), site)
     shutil.copy(os.path.join(ROOT, "hardware", "wiring.svg"), site)
-    for img in IMAGES:
-        shutil.copy(os.path.join(images, img), site)
+    # Serve every image, including wakey-littlefs.bin, so the OTA update page can link them.
+    for img in IMAGES + ["wakey-littlefs.bin"]:
+        src = os.path.join(images, img)
+        if os.path.exists(src):
+            shutil.copy(src, site)
     common = {"name": "Wakey", "version": version, "new_install_prompt_erase": False, "new_install_improv_wait_time": 0}
     full = dict(common, builds=[{"chipFamily": "ESP32-S3", "parts": [{"path": "wakey-factory.bin", "offset": 0}]}])
     upd = dict(common, builds=[{"chipFamily": "ESP32-S3", "parts": [
