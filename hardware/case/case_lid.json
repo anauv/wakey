@@ -1,0 +1,31 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"L","expression":"91 mm"}},
+ {"command":"parameters.add","params":{"name":"W","expression":"39 mm"}},
+ {"command":"parameters.add","params":{"name":"gap","expression":"0.8 mm"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"2.5 mm"}},
+ {"command":"parameters.add","params":{"name":"floorT","expression":"2 mm"}},
+ {"command":"parameters.add","params":{"name":"standoff","expression":"4 mm"}},
+ {"command":"parameters.add","params":{"name":"pcbT","expression":"1.6 mm"}},
+ {"command":"parameters.add","params":{"name":"clear","expression":"16 mm"}},
+ {"command":"parameters.add","params":{"name":"fit","expression":"0.3 mm"}},
+ {"command":"parameters.add","params":{"name":"skirt","expression":"7 mm"}},
+ {"command":"parameters.add","params":{"name":"coverT","expression":"2 mm"}},
+ {"command":"parameters.add","params":{"name":"skirtWall","expression":"2 mm"}},
+ {"command":"parameters.add","params":{"name":"OL","expression":"L + 2*gap + 2*wall"}},
+ {"command":"parameters.add","params":{"name":"OW","expression":"W + 2*gap + 2*wall"}},
+ {"command":"parameters.add","params":{"name":"Hwall","expression":"floorT + standoff + pcbT + clear"}},
+ {"command":"parameters.add","params":{"name":"plateW","expression":"OW + 2*fit + 2*skirtWall"}},
+ {"command":"parameters.add","params":{"name":"skirtY","expression":"OW/2 + fit + skirtWall/2"}},
+
+ {"command":"solid.box","params":{"length":"OL","width":"plateW","height":"coverT","center":["0","0","Hwall + coverT/2"],"body_name":"Cover","name":"Plate"}},
+ {"command":"solid.box","params":{"length":"OL","width":"skirtWall","height":"skirt","center":["0","skirtY","Hwall - skirt/2"],"operation":"join","targets":["Cover"],"name":"SkirtYp"}},
+ {"command":"solid.box","params":{"length":"OL","width":"skirtWall","height":"skirt","center":["0","-skirtY","Hwall - skirt/2"],"operation":"join","targets":["Cover"],"name":"SkirtYn"}},
+
+ {"command":"solid.box","params":{"length":"60","width":"3","height":"coverT + 2","center":["0","12","Hwall + coverT/2"],"operation":"cut","targets":["Cover"],"name":"V1"}},
+ {"command":"solid.box","params":{"length":"60","width":"3","height":"coverT + 2","center":["0","6","Hwall + coverT/2"],"operation":"cut","targets":["Cover"],"name":"V2"}},
+ {"command":"solid.box","params":{"length":"60","width":"3","height":"coverT + 2","center":["0","0","Hwall + coverT/2"],"operation":"cut","targets":["Cover"],"name":"V3"}},
+ {"command":"solid.box","params":{"length":"60","width":"3","height":"coverT + 2","center":["0","-6","Hwall + coverT/2"],"operation":"cut","targets":["Cover"],"name":"V4"}},
+ {"command":"solid.box","params":{"length":"60","width":"3","height":"coverT + 2","center":["0","-12","Hwall + coverT/2"],"operation":"cut","targets":["Cover"],"name":"V5"}},
+
+ {"command":"solid.fillet","params":{"edges":[[48.8,25.1,24.6],[-48.8,25.1,24.6],[48.8,-25.1,24.6],[-48.8,-25.1,24.6]],"radius":3,"name":"CoverRound"}}
+]}

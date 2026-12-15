@@ -16,6 +16,8 @@
     {"key": "terminal", "label": "Ignition", "type": "select", "options": ["off", "radio", "kl15", "start", "running"], "default": "off"},
     {"key": "speed", "label": "Speed", "type": "slider", "min": 0, "max": 260, "step": 1, "default": 0, "unit": "km/h", "group": "Driving"},
     {"key": "rpm", "label": "Engine speed", "type": "slider", "min": 0, "max": 7000, "step": 50, "default": 800, "unit": "rpm", "group": "Driving"},
+    {"key": "steering", "label": "Steering angle", "type": "slider", "min": -720, "max": 720, "step": 1, "default": 0, "unit": "deg", "group": "Driving"},
+    {"key": "throttle", "label": "Throttle", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 0, "unit": "%", "group": "Driving"},
     {"key": "gear", "label": "Gear", "type": "select", "options": ["P", "R", "N", "D", "S", "1", "2", "3", "4", "5", "6", "7", "8"], "group": "Driving", "default": "P"},
     {"key": "power", "label": "Power", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 0, "unit": "%", "group": "Engine"},
     {"key": "torque", "label": "Torque", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 0, "unit": "%", "group": "Engine"},
@@ -188,6 +190,20 @@
       ]
     },
     {
+      "name": "Steering angle (SZL)",
+      "id": "0x301",
+      "bus": "B",
+      "period": 20,
+      "data": "00 F0 00 80 FE 7F 22",
+      "active": ["kl15", "start", "running"],
+      "note": "Lenkwinkel. Verified against a real NBT. Byte 2-3 = angle (LE, offset -1440.11, scale 0.04395); byte 4-5 steering rate held at rest; byte 6 = 0x22.",
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "signal", "ctl": "steering", "start": 16, "len": 16, "scale": 0.04395, "offset": -1440.11},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 6, "poly": "0x1D", "init": "0xFF", "xor": "0xD8"}
+      ]
+    },
+    {
       "name": "Displayed engine speed (DME)",
       "id": "0x0F3",
       "bus": "B",
@@ -198,6 +214,21 @@
         {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
         {"type": "signal", "ctl": "rpm", "start": 12, "len": 12, "scale": 10, "min_ignition": "running"},
         {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0x7A"}
+      ]
+    },
+    {
+      "name": "Accelerator pedal (DME)",
+      "id": "0xD9",
+      "bus": "B",
+      "period": 50,
+      "data": "00 10 00 10 00 F0 7F C0",
+      "active": ["kl15", "start", "running"],
+      "note": "Fahrpedal. Verified against a real NBT. 12-bit pedal value appears twice (byte 2 + byte 3 low nibble, and byte 4 + byte 5 low nibble), LE.",
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "signal", "ctl": "throttle", "start": 16, "len": 12, "scale": 0.024805, "offset": 0},
+        {"type": "signal", "ctl": "throttle", "start": 32, "len": 12, "scale": 0.024805, "offset": 0},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0x22"}
       ]
     },
     {
@@ -305,16 +336,17 @@
       ]
     },
     {
-      "name": "Tyre pressure (RDC)",
+      "name": "Flat-tyre monitor status (FTM/RPA)",
       "id": "0x369",
       "bus": "B",
       "period": 200,
-      "data": "00 F0 A2 A0 A0",
+      "data": "00 F0 A0 A0 A0",
       "active": ["radio", "kl15", "start", "running"],
       "fields": [
         {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
         {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0xC5"}
-      ]
+      ],
+      "note": "Run-flat / flat-tyre warning status (not per-wheel pressure). Verified against a real NBT: 0xA0/0xA0/0xA0 = all OK. Actual tyre PRESSURE values live on a separate RDC frame."
     },
     {
       "name": "Airbag alive counter",

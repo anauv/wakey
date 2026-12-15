@@ -1,0 +1,30 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"L","expression":"91 mm"}},
+ {"command":"parameters.add","params":{"name":"W","expression":"39 mm"}},
+ {"command":"parameters.add","params":{"name":"pcbT","expression":"1.6 mm"}},
+ {"command":"parameters.add","params":{"name":"gap","expression":"0.8 mm"}},
+ {"command":"parameters.add","params":{"name":"wall","expression":"2.5 mm"}},
+ {"command":"parameters.add","params":{"name":"floorT","expression":"2 mm"}},
+ {"command":"parameters.add","params":{"name":"standoff","expression":"4 mm"}},
+ {"command":"parameters.add","params":{"name":"clear","expression":"16 mm"}},
+ {"command":"parameters.add","params":{"name":"winW","expression":"32 mm"}},
+ {"command":"parameters.add","params":{"name":"winZ1","expression":"6.5 mm"}},
+ {"command":"parameters.add","params":{"name":"winZ2","expression":"19 mm"}},
+ {"command":"parameters.add","params":{"name":"OL","expression":"L + 2*gap + 2*wall"}},
+ {"command":"parameters.add","params":{"name":"OW","expression":"W + 2*gap + 2*wall"}},
+ {"command":"parameters.add","params":{"name":"Hwall","expression":"floorT + standoff + pcbT + clear"}},
+ {"command":"parameters.add","params":{"name":"cavL","expression":"L + 2*gap"}},
+ {"command":"parameters.add","params":{"name":"cavW","expression":"W + 2*gap"}},
+
+ {"command":"solid.box","params":{"length":"OL","width":"OW","height":"Hwall","center":["0","0","Hwall/2"],"body_name":"Base","name":"Shell"}},
+ {"command":"solid.box","params":{"length":"cavL","width":"cavW","height":"Hwall","center":["0","0","floorT + Hwall/2"],"operation":"cut","targets":["Base"],"name":"Cavity"}},
+ {"command":"solid.box","params":{"length":"wall + 2","width":"winW","height":"winZ2 - winZ1","center":["OL/2 - wall/2","0","(winZ1 + winZ2)/2"],"operation":"cut","targets":["Base"],"name":"WinA"}},
+ {"command":"solid.box","params":{"length":"wall + 2","width":"winW","height":"winZ2 - winZ1","center":["-(OL/2 - wall/2)","0","(winZ1 + winZ2)/2"],"operation":"cut","targets":["Base"],"name":"WinB"}},
+
+ {"command":"solid.box","params":{"length":"7","width":"6","height":"standoff","center":["cavL/2 - 3.5","cavW/2 - 3","floorT + standoff/2"],"operation":"join","targets":["Base"],"name":"Post1"}},
+ {"command":"solid.box","params":{"length":"7","width":"6","height":"standoff","center":["-(cavL/2 - 3.5)","cavW/2 - 3","floorT + standoff/2"],"operation":"join","targets":["Base"],"name":"Post2"}},
+ {"command":"solid.box","params":{"length":"7","width":"6","height":"standoff","center":["cavL/2 - 3.5","-(cavW/2 - 3)","floorT + standoff/2"],"operation":"join","targets":["Base"],"name":"Post3"}},
+ {"command":"solid.box","params":{"length":"7","width":"6","height":"standoff","center":["-(cavL/2 - 3.5)","-(cavW/2 - 3)","floorT + standoff/2"],"operation":"join","targets":["Base"],"name":"Post4"}},
+
+ {"command":"solid.fillet","params":{"edges":[[48.8,22.8,11.8],[-48.8,22.8,11.8],[48.8,-22.8,11.8],[-48.8,-22.8,11.8]],"radius":3,"name":"OuterRound"}}
+]}
