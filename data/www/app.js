@@ -667,48 +667,45 @@ $('#otaForm').onsubmit = async e => {
   }
 };
 
-// ------------------------------------------------------------------ faceplate (virtual radio control panel)
-const fpBus = () => +$('#fpBus').value;
-function fpSend(id, data) {
-  api('/api/send', { bus: fpBus(), id, data }).catch(() => { });
+// ------------------------------------------------------------------ faceplate (drawn radio control panel)
+const fpBus = () => +$('#idBus').value;   // shares the iDrive Control bus selector
+function fpSend(id, data) { api('/api/send', { bus: fpBus(), id, data }).catch(() => { }); }
+function fpTap(id, pressHex) { fpSend(id, pressHex); setTimeout(() => fpSend(id, '00 00'), 60); }
+function fpHold(g, press, release) {
+  g.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+  g.addEventListener('pointerup', release);
+  g.addEventListener('pointerleave', e => { if (e.buttons) release(); });
 }
-function fpTap(id, pressHex) {           // momentary: press now, release shortly after
-  fpSend(id, pressHex);
-  setTimeout(() => fpSend(id, '00 00'), 60);
-}
-// build presets 1..8 (0xA2 MEM, press value = 2^(2N-1), little-endian)
-$('#fpPresets').replaceChildren(...Array.from({ length: 8 }, (_, k) => {
-  const n = k + 1, val = 1 << (2 * n - 1);
-  const b = el('button', { class: 'fp-btn fp-preset', title: 'Preset ' + n }, String(n));
-  const press = () => fpSend('A2', `${hex(val & 0xFF, 2)} ${hex(val >> 8, 2)}`);
-  const release = () => fpSend('A2', '00 00');
-  b.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-  b.addEventListener('pointerup', release);
-  b.addEventListener('pointerleave', e => { if (e.buttons) release(); });
-  return b;
-}));
-$('[data-fp="prev"]').onclick = () => fpTap('A3', '01 00');
-$('[data-fp="next"]').onclick = () => fpTap('A3', '02 00');
-$('[data-fp="eject"]').onclick = () => fpTap('A1', '01 00');
-// volume knob: wheel + drag to turn (0xF1 DIRECTION 2=up/cw, 1=down/ccw), click = mute (0xA1 = 4)
+// presets 1..8 (0xA2 MEM, press value = 2^(2N-1), little-endian) drawn into the SVG strip
 (() => {
-  const knob = $('#fpKnob');
-  if (!knob) return;
-  let angle = 0, dragging = false, lastA = 0, moved = 0;
-  const turn = up => { fpSend('F1', up ? '01 02' : '01 01'); setTimeout(() => fpSend('F1', '00 00'), 40); angle += up ? 18 : -18; knob.style.setProperty('--a', angle + 'deg'); };
-  knob.addEventListener('wheel', e => { e.preventDefault(); turn(e.deltaY < 0); }, { passive: false });
-  knob.addEventListener('pointerdown', e => { dragging = true; moved = 0; lastA = Math.atan2(e.offsetY - 32, e.offsetX - 32); knob.setPointerCapture(e.pointerId); });
-  knob.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const a = Math.atan2(e.offsetY - 32, e.offsetX - 32);
-    let d = (a - lastA) * 180 / Math.PI;
-    if (d > 180) d -= 360; if (d < -180) d += 360;
-    moved += d;
-    while (moved >= 18) { turn(true); moved -= 18; }
-    while (moved <= -18) { turn(false); moved += 18; }
-    lastA = a;
+  const pg = $('#fpPresets'); if (!pg) return;
+  pg.innerHTML = Array.from({ length: 8 }, (_, k) => {
+    const n = k + 1, x = 388 + k * 45;
+    return `<g class="hit" data-fp-preset="${n}"><rect x="${x}" y="16" width="45" height="66" fill="transparent"/>` +
+      `<line x1="${x}" y1="24" x2="${x}" y2="74" stroke="#14161a" stroke-width="${k ? 1.5 : 0}"/>` +
+      `<text x="${x + 22.5}" y="56" text-anchor="middle" class="hw-lbl">${n}</text></g>`;
+  }).join('');
+  $$('[data-fp-preset]', pg).forEach(g => {
+    const n = +g.dataset.fpPreset, val = 1 << (2 * n - 1);
+    fpHold(g, () => fpSend('A2', `${hex(val & 0xFF, 2)} ${hex(val >> 8, 2)}`), () => fpSend('A2', '00 00'));
   });
-  knob.addEventListener('pointerup', () => { if (dragging && Math.abs(moved) < 6) fpTap('A1', '04 00'); dragging = false; });
+})();
+$('[data-fp="prev"]')?.addEventListener('pointerdown', () => fpTap('A3', '01 00'));
+$('[data-fp="next"]')?.addEventListener('pointerdown', () => fpTap('A3', '02 00'));
+$('[data-fp="eject"]')?.addEventListener('pointerdown', () => fpTap('A1', '01 00'));
+// volume knob: wheel + vertical drag = volume (0xF1 2=up/1=down), click = mute (0xA1 = 4)
+(() => {
+  const knob = $('#fpKnob'); if (!knob) return;
+  const dot = $('#fpVolDot'); let ang = 0;
+  const turn = up => {
+    fpSend('F1', up ? '01 02' : '01 01'); setTimeout(() => fpSend('F1', '00 00'), 40);
+    ang += up ? 16 : -16; if (dot) dot.setAttribute('transform', `rotate(${ang} 290 90)`);
+  };
+  knob.addEventListener('wheel', e => { e.preventDefault(); turn(e.deltaY < 0); }, { passive: false });
+  let dy = 0, drag = false, moved = 0;
+  knob.addEventListener('pointerdown', e => { drag = true; moved = 0; dy = e.clientY; try { knob.setPointerCapture(e.pointerId); } catch { } });
+  knob.addEventListener('pointermove', e => { if (!drag) return; while (Math.abs(e.clientY - dy) >= 12) { const up = e.clientY < dy; turn(up); moved++; dy += up ? -12 : 12; } });
+  knob.addEventListener('pointerup', () => { if (drag && moved === 0) fpTap('A1', '04 00'); drag = false; });
 })();
 
 // ------------------------------------------------------------------ iDrive controller (ZBE)
@@ -717,8 +714,8 @@ const idShow = s => { const m = $('#idMsg'); if (m) m.textContent = s; };
 // 0x267: category + select byte, decoded from a real ZBE capture.
 // cat C0 = round button (sel = button bit), DE = centre/OK, DD = 5-way stick.
 const ID_BTN = {
-  menu: ['C0', '01'], media: ['C0', '02'], nav: ['C0', '04'], tel: ['C0', '08'],
-  back: ['C0', '10'], option: ['C0', '20'], radio: ['C0', '40'],
+  media: ['C0', '01'], menu: ['C0', '02'], map: ['C0', '04'], com: ['C0', '08'],
+  nav: ['C0', '10'], back: ['C0', '20'], option: ['C0', '40'],
   up: ['DD', '01'], down: ['DD', '02'], left: ['DD', '04'], right: ['DD', '08'], ok: ['DE', '01'],
 };
 function idBtn(name, down) {

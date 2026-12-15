@@ -17,8 +17,7 @@
   <button data-tab="drive" class="active">Ignition</button>
   <button data-tab="frames">Frames</button>
   <button data-tab="sniff">Sniffer</button>
-  <button data-tab="faceplate">Faceplate</button>
-  <button data-tab="idrive">iDrive</button>
+  <button data-tab="idrive">iDrive Control</button>
   <button data-tab="send">Send</button>
   <button data-tab="replay">Replay</button>
   <button data-tab="profile">Profile</button>
@@ -97,66 +96,124 @@
   </div>
 </section>
 
-<!-- =========================================================== FACEPLATE -->
-<section id="tab-faceplate" class="tab">
-  <div class="card">
-    <h3>Faceplate <span class="hint">emulate the radio control panel (CIC/NBT) — control the head unit without the physical panel</span></h3>
-    <div class="form" style="margin-bottom:12px">
-      <label>Bus <select id="fpBus"><option value="0">A</option><option value="1">B</option></select></label>
-      <span class="hint">Send the faceplate frames on the bus your head unit is on.</span>
-    </div>
-    <div class="faceplate">
-      <div class="fp-col">
-        <button class="fp-btn fp-mode" data-fp="mode" title="MODE — code not mapped yet">MODE</button>
-        <button class="fp-btn fp-tel" data-fp="tel" title="Phone / menu — code not mapped yet">☎</button>
-      </div>
-      <div class="fp-knob" id="fpKnob" title="Scroll to change volume · click to mute">
-        <div class="fp-knob-dot"></div>
-      </div>
-      <div class="fp-slot"><span>◁ CD ▷</span></div>
-      <div class="fp-col fp-top">
-        <button class="fp-btn fp-eject" data-fp="eject" title="Eject">⏏</button>
-      </div>
-      <div class="fp-col fp-seek">
-        <button class="fp-btn" data-fp="prev" title="Previous">◁</button>
-        <button class="fp-btn" data-fp="next" title="Next">▷</button>
-      </div>
-      <div class="fp-presets" id="fpPresets"></div>
-    </div>
-    <p class="hint" id="fpMsg">Volume knob: mouse wheel or drag to turn, click to mute. Presets 1–8, ◁ ▷ seek, ⏏ eject all send on press.</p>
-  </div>
-</section>
-
-<!-- =========================================================== IDRIVE -->
+<!-- =========================================================== IDRIVE CONTROL -->
 <section id="tab-idrive" class="tab">
   <div class="card">
-    <h3>iDrive controller <span class="hint">emulate the rotary controller (ZBE) — rotate, click and 5-way stick</span></h3>
-    <p class="hint" style="margin:0 0 12px">Decoded from a real ZBE capture. Turn <b>Connect</b> on first — it streams the controller (0x264/0x267 + heartbeat) so the head unit sees it; then rotate, click and use the stick. The rotary, OK and stick are confirmed; the 7 round-button <i>labels</i> are a best guess — if one is wrong, tell me what it does and I’ll remap it.</p>
-    <div class="form" style="margin-bottom:12px">
+    <h3>iDrive Control <span class="hint">drawn BMW volume panel &amp; iDrive controller — drive the head unit without the hardware</span></h3>
+    <div class="form" style="margin-bottom:4px">
       <label>Bus <select id="idBus"><option value="0">A</option><option value="1">B</option></select></label>
-      <label class="row" style="margin:0"><input type="checkbox" id="idConnect"> Connect (stream controller)</label>
+      <label class="row" style="margin:0"><input type="checkbox" id="idConnect"> Connect (stream iDrive controller)</label>
       <span class="hint" id="idMsg"></span>
     </div>
-    <div class="idrive">
-      <div class="id-row">
-        <button class="fp-btn" data-idc="menu">MENU</button>
-        <button class="fp-btn" data-idc="option">OPTION</button>
-      </div>
-      <div class="id-knob" id="idKnob" title="Scroll or drag to rotate · click = OK">
-        <div class="id-stick" data-idc="up" style="grid-area:up">▲</div>
-        <div class="id-stick" data-idc="left" style="grid-area:left">◀</div>
-        <div class="id-ok" data-idc="ok" style="grid-area:ok">OK</div>
-        <div class="id-stick" data-idc="right" style="grid-area:right">▶</div>
-        <div class="id-stick" data-idc="down" style="grid-area:down">▼</div>
-      </div>
-      <div class="id-row">
-        <button class="fp-btn" data-idc="back">BACK</button>
-        <button class="fp-btn" data-idc="radio">RADIO</button>
-        <button class="fp-btn" data-idc="media">MEDIA</button>
-        <button class="fp-btn" data-idc="nav">NAV</button>
-        <button class="fp-btn" data-idc="tel">TEL</button>
-      </div>
+  </div>
+
+  <!-- Volume / radio faceplate -->
+  <div class="card">
+    <div class="hwpanel">
+      <svg class="hw-fp" viewBox="0 0 1000 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Volume panel">
+        <defs>
+          <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#eef1f4"/><stop offset=".45" stop-color="#9aa1a9"/>
+            <stop offset=".55" stop-color="#7c828a"/><stop offset="1" stop-color="#c7ccd2"/>
+          </linearGradient>
+          <linearGradient id="btn" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#31353d"/><stop offset=".5" stop-color="#23262c"/><stop offset="1" stop-color="#15171b"/>
+          </linearGradient>
+          <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#23262c"/><stop offset="1" stop-color="#101217"/>
+          </linearGradient>
+          <radialGradient id="knob" cx=".4" cy=".35" r=".75">
+            <stop offset="0" stop-color="#454a53"/><stop offset=".7" stop-color="#1c1f24"/><stop offset="1" stop-color="#0c0d10"/>
+          </radialGradient>
+        </defs>
+        <rect x="2" y="2" width="996" height="176" rx="22" fill="url(#panel)" stroke="#000" stroke-width="2"/>
+        <!-- chrome end caps -->
+        <rect x="10" y="14" width="14" height="152" rx="7" fill="url(#chrome)"/>
+        <rect x="976" y="14" width="14" height="152" rx="7" fill="url(#chrome)"/>
+        <!-- MODE + traction -->
+        <g class="hit" data-fp="mode"><rect x="44" y="16" width="150" height="66" rx="13" fill="url(#btn)" stroke="#3a3f47"/>
+          <text x="119" y="56" text-anchor="middle" class="hw-lbl">MODE</text></g>
+        <g class="hit" data-fp="traction"><rect x="44" y="96" width="150" height="66" rx="13" fill="url(#btn)" stroke="#3a3f47"/>
+          <path d="M92 132 q10 -16 24 0 M100 120 l4 4 m14 -4 l-4 4" fill="none" stroke="#c9ced6" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="104" cy="138" rx="18" ry="7" fill="none" stroke="#c9ced6" stroke-width="2.4"/>
+          <path d="M132 118 a16 16 0 0 1 16 16 M138 122 a10 10 0 0 1 10 10" fill="none" stroke="#c9ced6" stroke-width="2.2" stroke-linecap="round"/></g>
+        <!-- volume knob -->
+        <g class="hit" id="fpKnob" title="Scroll or drag = volume · click = mute">
+          <circle cx="290" cy="90" r="66" fill="url(#chrome)"/>
+          <circle cx="290" cy="90" r="56" fill="url(#knob)" stroke="#000"/>
+          <circle cx="290" cy="90" r="30" fill="none" stroke="#2c3038" stroke-width="2"/>
+          <circle id="fpVolDot" cx="290" cy="42" r="4.5" fill="#e07b2a"/>
+        </g>
+        <!-- preset strip 1..8 -->
+        <g><rect x="388" y="16" width="360" height="66" rx="13" fill="url(#btn)" stroke="#3a3f47"/></g>
+        <g id="fpPresets"></g>
+        <!-- CD slot -->
+        <rect x="388" y="104" width="360" height="26" rx="9" fill="#0a0b0d" stroke="#2a2e35"/>
+        <line x1="400" y1="117" x2="736" y2="117" stroke="#1a1d22" stroke-width="2"/>
+        <!-- seek -->
+        <g><rect x="786" y="16" width="160" height="66" rx="13" fill="url(#btn)" stroke="#3a3f47"/>
+          <line x1="866" y1="24" x2="866" y2="74" stroke="#14161a" stroke-width="2"/></g>
+        <g class="hit" data-fp="prev"><rect x="786" y="16" width="80" height="66" fill="transparent"/>
+          <path d="M836 38 l-16 14 16 14 z" fill="#c9ced6"/></g>
+        <g class="hit" data-fp="next"><rect x="866" y="16" width="80" height="66" fill="transparent"/>
+          <path d="M896 38 l16 14 -16 14 z" fill="#c9ced6"/></g>
+        <!-- eject -->
+        <g class="hit" data-fp="eject"><rect x="786" y="104" width="160" height="58" rx="13" fill="url(#btn)" stroke="#3a3f47"/>
+          <path d="M866 120 l14 16 -28 0 z" fill="#c9ced6"/><rect x="852" y="142" width="28" height="4" fill="#c9ced6"/></g>
+      </svg>
     </div>
+    <p class="hint">Volume: scroll or drag the knob, click to mute. Presets 1–8, ◀ ▶ seek, ⏏ eject.</p>
+  </div>
+
+  <!-- iDrive controller -->
+  <div class="card">
+    <div class="hwpanel">
+      <svg class="hw-id" viewBox="0 0 460 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="iDrive controller">
+        <defs>
+          <radialGradient id="idbody" cx=".5" cy=".2" r="1">
+            <stop offset="0" stop-color="#2a2e35"/><stop offset=".6" stop-color="#17191e"/><stop offset="1" stop-color="#0c0d10"/>
+          </radialGradient>
+          <linearGradient id="idbtn" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2f333b"/><stop offset=".5" stop-color="#202329"/><stop offset="1" stop-color="#121419"/>
+          </linearGradient>
+          <linearGradient id="idring" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e9ecef"/><stop offset=".5" stop-color="#8f959d"/><stop offset="1" stop-color="#c3c8ce"/>
+          </linearGradient>
+          <radialGradient id="idpad" cx=".42" cy=".38" r=".75">
+            <stop offset="0" stop-color="#2b2f36"/><stop offset=".75" stop-color="#141619"/><stop offset="1" stop-color="#0a0b0d"/>
+          </radialGradient>
+        </defs>
+        <rect x="34" y="20" width="392" height="620" rx="64" fill="url(#idbody)" stroke="#000" stroke-width="2"/>
+        <rect x="42" y="26" width="376" height="200" rx="56" fill="none" stroke="#33383f" stroke-width="1" opacity=".6"/>
+        <!-- top buttons -->
+        <g class="hit" data-idc="menu"><path d="M181 40 h98 a14 14 0 0 1 14 14 v44 a14 14 0 0 1 -14 14 h-98 a14 14 0 0 1 -14 -14 v-44 a14 14 0 0 1 14 -14 z" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="230" y="81" text-anchor="middle" class="hw-lbl">MENU</text></g>
+        <g class="hit" data-idc="media"><path d="M78 74 h74 a14 14 0 0 1 14 14 v34 a14 14 0 0 1 -14 14 h-74 a14 14 0 0 1 -14 -14 v-34 a14 14 0 0 1 14 -14 z" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="115" y="110" text-anchor="middle" class="hw-lbl sm">MEDIA</text></g>
+        <g class="hit" data-idc="map"><path d="M308 74 h74 a14 14 0 0 1 14 14 v34 a14 14 0 0 1 -14 14 h-74 a14 14 0 0 1 -14 -14 v-34 a14 14 0 0 1 14 -14 z" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="345" y="110" text-anchor="middle" class="hw-lbl sm">MAP</text></g>
+        <g class="hit" data-idc="com"><rect x="64" y="150" width="96" height="52" rx="16" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="112" y="182" text-anchor="middle" class="hw-lbl sm">COM</text></g>
+        <g class="hit" data-idc="nav"><rect x="300" y="150" width="96" height="52" rx="16" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="348" y="182" text-anchor="middle" class="hw-lbl sm">NAV</text></g>
+        <!-- rotary touchpad -->
+        <g id="idKnob" title="Scroll or drag = rotate · click = OK">
+          <circle cx="230" cy="392" r="138" fill="url(#idring)"/>
+          <circle cx="230" cy="392" r="112" fill="url(#idpad)" stroke="#000"/>
+          <g class="hit" data-idc="up"><circle cx="230" cy="300" r="26" fill="transparent"/><path d="M218 304 l12 -14 12 14" fill="none" stroke="#b9bec6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="hit" data-idc="down"><circle cx="230" cy="484" r="26" fill="transparent"/><path d="M218 480 l12 14 12 -14" fill="none" stroke="#b9bec6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="hit" data-idc="left"><circle cx="138" cy="392" r="26" fill="transparent"/><path d="M142 380 l-14 12 14 12" fill="none" stroke="#b9bec6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="hit" data-idc="right"><circle cx="322" cy="392" r="26" fill="transparent"/><path d="M318 380 l14 12 -14 12" fill="none" stroke="#b9bec6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <circle class="hit" data-idc="ok" cx="230" cy="392" r="54" fill="transparent"/>
+        </g>
+        <!-- bottom buttons -->
+        <g class="hit" data-idc="back"><rect x="64" y="560" width="150" height="66" rx="18" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="139" y="600" text-anchor="middle" class="hw-lbl sm">BACK</text></g>
+        <g class="hit" data-idc="option"><rect x="246" y="560" width="150" height="66" rx="18" fill="url(#idbtn)" stroke="#3a3f47"/>
+          <text x="321" y="600" text-anchor="middle" class="hw-lbl sm">OPTION</text></g>
+      </svg>
+    </div>
+    <p class="hint">Turn <b>Connect</b> on first. Rotary, OK and the 5-way stick are confirmed; the MEDIA/MENU/MAP/COM/NAV/BACK/OPTION labels are a best guess until tested on the head unit.</p>
   </div>
 </section>
 

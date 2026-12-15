@@ -144,3 +144,12 @@ table.rdc input { width: 84px; }
 .id-ok { width: 62px; height: 62px; border-radius: 50%; background: #1f232a; border: 1px solid var(--line);
   display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; }
 .id-ok:active { border-color: var(--accent); color: var(--accent); }
+
+/* iDrive Control — drawn hardware panels */
+.hwpanel { display: flex; justify-content: center; padding: 6px 0; }
+.hw-fp { width: 100%; max-width: 860px; height: auto; }
+.hw-id { width: 100%; max-width: 330px; height: auto; }
+.hw-lbl { fill: #c9ced6; font-family: system-ui, -apple-system, sans-serif; font-weight: 600; font-size: 24px; letter-spacing: .5px; }
+.hw-lbl.sm { font-size: 19px; }
+svg .hit { cursor: pointer; }
+svg .hit:active { filter: brightness(1.55); }
