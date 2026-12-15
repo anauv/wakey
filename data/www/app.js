@@ -15,6 +15,22 @@ const el = (tag, attrs = {}, ...kids) => {
 const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, '0');
 const idStr = (id, ext) => hex(id, ext ? 8 : 3);
 
+// F-series module lookup. idMap: frame ID -> {n: message, m: module} (from the DBC).
+let idMap = {};
+fetch('ids.json').then(r => r.json()).then(j => idMap = j).catch(() => { });
+const DIAG = { 0x10: 'ZGW', 0x40: 'CAS', 0x60: 'KOMBI', 0x63: 'Head unit', 0x12: 'DME', 0x18: 'EGS', 0x29: 'DSC', 0x01: 'ACSM', 0x72: 'FRM', 0x00: 'JBE', 0x35: 'TCB' };
+const diagName = a => DIAG[a] || '0x' + hex(a, 2);
+// Returns {m: module label, n: message name, title: tooltip} for a frame.
+function moduleFor(f) {
+  if (f.id === 0x6F1) { const t = diagName(f.data?.[0] ?? 0); return { m: '→ ' + t, n: 'diagnostic request', title: `UDS request to ${t}` }; }
+  if (f.id >= 0x600 && f.id <= 0x6FF) { const t = diagName(f.id - 0x600); return { m: '← ' + t, n: 'diagnostic response', title: `UDS response from ${t}` }; }
+  const e = idMap[hex(f.id, 3)];
+  if (e) return { m: e.m || '', n: e.n || '', title: e.n ? `${e.n} (${e.m || '?'})` : e.m };
+  const pm = profile?.messages?.find(x => x.id === f.id);   // fall back to the loaded profile
+  if (pm) return { m: pm.name, n: '', title: pm.name };
+  return { m: '', n: '', title: '' };
+}
+
 function toast(msg, err = false) {
   const t = el('div', { class: err ? 'err' : '' }, msg);
   $('#toast').append(t);
@@ -317,24 +333,26 @@ function renderSniffer(force) {
   const mode = $('#snMode').value, thead = $('#snTable thead'), tb = $('#snTable tbody');
   if (mode !== lastMode) {
     thead.innerHTML = mode === 'table'
-      ? '<tr><th>Bus</th><th>Dir</th><th>ID</th><th>DLC</th><th>Data</th><th>Period</th><th>Count</th></tr>'
-      : '<tr><th>Time</th><th>Bus</th><th>Dir</th><th>ID</th><th>DLC</th><th>Data</th></tr>';
+      ? '<tr><th>Bus</th><th>Dir</th><th>ID</th><th>Module</th><th>DLC</th><th>Data</th><th>Period</th><th>Count</th></tr>'
+      : '<tr><th>Time</th><th>Bus</th><th>Dir</th><th>ID</th><th>Module</th><th>DLC</th><th>Data</th></tr>';
     lastMode = mode;
   }
+  const dirCell = f => el('td', { class: f.dir ? 'tx' : '', title: f.dir ? 'sent by Wakey' : 'received from the bus' }, f.dir ? 'TX' : 'RX');
+  const modCell = f => { const x = moduleFor(f); return el('td', { class: 'mod', title: x.title }, x.m); };
   const rows = [];
   if (mode === 'table') {
     const list = [...SN.ids.entries()].filter(([, e]) => passes(e)).sort((a, b) => a[0] - b[0]);
     for (const [key, e] of list) {
       rows.push(el('tr', { class: SN.sel === key ? 'sel' : '', onclick: () => { SN.sel = key; renderDetail(); renderSniffer(true); } },
-        el('td', { class: 'b' + e.bus }, 'AB'[e.bus]), el('td', { class: e.dir ? 'tx' : '' }, e.dir ? 'TX' : 'RX'),
-        el('td', {}, idStr(e.id, e.flags & 1)), el('td', {}, e.dlc), dataCells(e, e.chg),
+        el('td', { class: 'b' + e.bus }, 'AB'[e.bus]), dirCell(e),
+        el('td', {}, idStr(e.id, e.flags & 1)), modCell(e), el('td', {}, e.dlc), dataCells(e, e.chg),
         el('td', {}, e.period ? (e.period * 1000).toFixed(0) + ' ms' : ''), el('td', {}, e.count)));
     }
   } else {
     const list = SN.stream.filter(passes).slice(-400).reverse();
     for (const f of list) {
       rows.push(el('tr', {}, el('td', {}, f.t.toFixed(4)), el('td', { class: 'b' + f.bus }, 'AB'[f.bus]),
-        el('td', { class: f.dir ? 'tx' : '' }, f.dir ? 'TX' : 'RX'), el('td', {}, idStr(f.id, f.flags & 1)),
+        dirCell(f), el('td', {}, idStr(f.id, f.flags & 1)), modCell(f),
         el('td', {}, f.dlc), dataCells(f)));
     }
   }
@@ -357,6 +375,7 @@ function renderDetail() {
   }
   box.replaceChildren(
     el('h3', {}, `${'AB'[e.bus]} ${e.dir ? 'TX' : 'RX'} 0x${idStr(e.id, e.flags & 1)}`),
+    (() => { const x = moduleFor(e); return x.m || x.n ? el('div', { class: 'mod' }, `${x.m}${x.n ? ' · ' + x.n : ''}`) : null; })(),
     el('div', {}, `count ${e.count} · period ${e.period ? (e.period * 1000).toFixed(1) : '–'} ms`),
     el('div', {}, 'now:  ' + [...e.data].map(x => hex(x, 2)).join(' ')),
     el('div', {}, 'prev: ' + (e.prev ? [...e.prev].map(x => hex(x, 2)).join(' ') : '–')),

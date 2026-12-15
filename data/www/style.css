@@ -105,3 +105,4 @@ select.dd { grid-column: 1 / -1; width: 100%; }
 button.mini { padding: 1px 8px; font-size: 12px; margin-left: 4px; }
 button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
 .vinwrite { border-top: 1px solid var(--line); margin-top: 10px; }
+.grid td.mod { color: var(--accent2); font-size: 13px; }
