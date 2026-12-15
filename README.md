@@ -53,7 +53,23 @@ See [docs/WIRING.md](docs/WIRING.md) for the terminal pinout, grounding (SGND!),
 
 ### 1. Flash
 
-You need [PlatformIO](https://platformio.org/) (VS Code extension or `pip install platformio`).
+Pick whichever is easiest. All three ways write the same image.
+
+**A. Web flasher (Windows, macOS, Linux, nothing to install).** Open **[anauv.github.io/wakey](https://anauv.github.io/wakey/)** in Chrome or Edge, connect the board with USB-C and click *Install Wakey*. *Update firmware* writes only the firmware and keeps your settings and profiles.
+
+**B. Offline flasher.** Download the zip for your OS from the [latest release](https://github.com/anauv/wakey/releases/latest) and unzip it:
+
+| OS | Zip | Run |
+|---|---|---|
+| Windows 10/11 | `wakey-flasher-windows.zip` | double-click `flash.bat` |
+| macOS (Apple Silicon and Intel) | `wakey-flasher-macos.zip` | double-click `flash.command` (if macOS blocks it: right-click → Open, or run `bash flash.sh` in Terminal) |
+| Linux (x86-64, arm64, armv7) | `wakey-flasher-linux.zip` | `./flash.sh` |
+
+Each zip contains Espressif's esptool for that OS and a menu: **1** full install, **2** update firmware only, **3** erase. You can also pass the mode on the command line: `flash.bat full COM5`, or `./flash.sh --update --port /dev/ttyACM0`.
+
+If the board isn't found: hold **BOOT**, tap **RST**, release **BOOT** and run the flasher again. On Linux, add yourself to the `dialout` group for serial access.
+
+**C. Build it yourself** with [PlatformIO](https://platformio.org/) (VS Code extension or `pip install platformio`):
 
 ```bash
 git clone https://github.com/anauv/wakey.git && cd wakey
@@ -69,9 +85,9 @@ pio run -t uploadfs
 
 The first command flashes the firmware. The second flashes the web UI and the profiles (the LittleFS image).
 
-Prefer not to build? Every GitHub release includes `wakey-factory.bin`. Flash it at offset `0x0` with `esptool.py --chip esp32s3 write_flash 0x0 wakey-factory.bin`, or use the [Espressif web flasher](https://espressif.github.io/esptool-js/).
+> On Apple Silicon Macs without Rosetta, `uploadfs` fails with "Bad CPU type", because PlatformIO's `mklittlefs` is x86-only. Install Rosetta with `softwareupdate --install-rosetta`, or use flasher A or B.
 
-> On Apple Silicon Macs without Rosetta, `uploadfs` fails with "Bad CPU type", because PlatformIO's `mklittlefs` is x86-only. Install Rosetta with `softwareupdate --install-rosetta`, or flash `wakey-factory.bin` from a release instead.
+Later updates can also go over Wi-Fi: **Settings → Firmware update** in Wakey's web UI.
 
 ### 2. Connect
 
@@ -132,7 +148,8 @@ data/www/       web UI (plain HTML/CSS/JS, served from LittleFS)
 data/profiles/  vehicle profiles (JSON)
 hardware/       wiring diagram
 docs/           wiring, profile format, API
-tools/          offline profile checker, mock server
+tools/          offline profile checker, mock server, flasher packaging
+flasher/        flash scripts (Windows/macOS/Linux) and the web flasher page
 ```
 
 ## Safety and disclaimer

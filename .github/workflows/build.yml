@@ -5,13 +5,16 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
-permissions:
-  contents: write
+env:
+  ESPTOOL_VERSION: v5.7.0
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +25,7 @@ jobs:
       - name: Validate profiles
         run: python3 tools/wakey_profile.py data/profiles/*.json --check
 
-      - name: Install PlatformIO
+      - name: Install PlatformIO and esptool
         run: pip install platformio "esptool>=5,<6"
 
       - uses: actions/cache@v4
@@ -35,30 +38,75 @@ jobs:
           pio run
           pio run -t buildfs
 
-      - name: Merge factory image
+      - name: Collect images and merge factory image
         run: |
           B=.pio/build/t2can_fd
           BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -1)
-          python3 -m esptool --chip esp32s3 merge-bin -o wakey-factory.bin \
+          mkdir -p images
+          python3 -m esptool --chip esp32s3 merge-bin -o images/wakey-factory.bin \
             --flash-mode qio --flash-size 16MB \
             0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" \
             0x10000 $B/firmware.bin 0x610000 $B/littlefs.bin
-          cp $B/firmware.bin wakey-firmware.bin
-          cp $B/littlefs.bin wakey-littlefs.bin
+          cp $B/firmware.bin images/wakey-firmware.bin
+          cp $B/littlefs.bin images/wakey-littlefs.bin
+          cp "$BOOT_APP0" images/boot_app0.bin
+
+      - name: Download esptool binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$ESPTOOL_VERSION" -R espressif/esptool -D esptool-dl \
+            -p '*windows-amd64.zip' -p '*macos-arm64.tar.gz' -p '*macos-amd64.tar.gz' \
+            -p '*linux-amd64.tar.gz' -p '*linux-aarch64.tar.gz' -p '*linux-armv7.tar.gz'
+
+      - name: Package flashers and web flasher
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(grep -oP 'WAKEY_VERSION\s+"\K[^"]+' src/web.h)-dev.${GITHUB_SHA::7}"
+          fi
+          python3 tools/package_flasher.py --images images --esptool esptool-dl --out dist --version "$VERSION"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wakey-${{ github.sha }}
-          path: |
-            wakey-factory.bin
-            wakey-firmware.bin
-            wakey-littlefs.bin
+          name: wakey-images
+          path: images/*.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wakey-flashers
+          path: dist/*.zip
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist/site
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            wakey-factory.bin
-            wakey-firmware.bin
-            wakey-littlefs.bin
+            images/wakey-factory.bin
+            images/wakey-firmware.bin
+            images/wakey-littlefs.bin
+            dist/wakey-flasher-windows.zip
+            dist/wakey-flasher-macos.zip
+            dist/wakey-flasher-linux.zip
+
+  # Web flasher on GitHub Pages (Settings → Pages → Source: GitHub Actions).
+  # Set the repository variable WEB_FLASHER=off to skip this job.
+  pages:
+    needs: build
+    if: github.event_name != 'pull_request' && vars.WEB_FLASHER != 'off' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
