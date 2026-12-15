@@ -48,7 +48,7 @@ Not sure which bus your head unit uses? Sniff it in listen-only mode first. K-CA
 Everything goes onto **bus B = PT-CAN at 500 kbit/s**.
 
 - An F10/F30 KOMBI also needs **+12 V on its wake input**. Wire it to KL30, or to the relay on GPIO4, which this profile switches on in radio, KL15, start and running.
-- KOMBI connector pins as reported by the CarCluster project: 1/2 = +12 V, 7/8 = GND, 6 = CAN-H, 12 = CAN-L, 11 = wake. **Check this against the wiring diagram for your part number.**
+- KOMBI connector A71\*1B (checked in TIS for F10/F20/F30): 1 = KL30B, 2 = KL30, 7/8 = ground, 6 = PT-CAN H, 12 = PT-CAN L, 11 = 15WUP wake. See [Finding the wires](#finding-the-wires).
 
 ### E-series (E6x/E7x/E8x/E9x with CAS3): profile `bmw-e-cas3`
 
@@ -61,11 +61,39 @@ E-series K-CAN uses fault-tolerant transceivers (TJA1054/TJA1055) with different
 
 ## Finding the wires
 
-Use ISTA or the wiring diagrams for the exact connector and pin of each module. Typical BMW wire colours:
-- K-CAN / K-CAN2: CAN-H orange/green, CAN-L orange/brown.
-- PT-CAN: CAN-H blue/red, CAN-L blue/brown.
+The pins and colours below come from BMW TIS wiring diagrams (pin assignments and current-flow diagrams). They were checked for the **F10 525d (FW31)**, **F30 320d (3D31)** and **F20 125i (1S41)**. Other models, years and options can differ. **Always confirm in ISTA/TIS for your vehicle.**
 
-Colours vary between models and harness revisions. **Always confirm in the wiring diagram.** If you swap H and L, nothing breaks, but there is no communication.
+### KOMBI (A71), connector A71\*1B, 12-pin: F10, F20, F30
+
+| Pin | Signal | Wire colour | F10 goes to | F20/F30 goes to |
+|---|---|---|---|---|
+| 1 | KL30B | RT/BL (F10), RT/BR (F30) | fuse F10 | fuse F52 |
+| 2 | KL30 | RT/GE (F10), RT/BL (F30) | fuse F26 | fuse F50 |
+| 4 / 5 | outside temperature sensor | | | |
+| **6** | **PT_CAN_H** | **BL/RT** | ZGW | FEM |
+| 7 / 8 | ground (KL31) | BR | | |
+| **11** | **15WUP**, KL15 wake-up | GN/RT (F10), RT (F30) | CAS | FEM |
+| **12** | **PT_CAN_L** | **RT** | ZGW | FEM |
+
+A71\*2B carries the MOST ring (KOMBI high version only). A71\*3B carries the head-up display link.
+
+So on these cars the **KOMBI is on PT-CAN**, not on K-CAN or K-CAN2. It also needs **+12 V on pin 11 (15WUP)** to wake up. On a bench, wire pin 11 to KL30, or to the Wakey relay output.
+
+### Head unit (A42) on F20/F30: K-CAN2
+
+| A42\*1B pin | Signal | Wire colour |
+|---|---|---|
+| 11 | K_CAN2_H | GE/RT |
+| 9 | K_CAN2_L | GE/BR |
+
+NBT, NBT EVO and the F20/F30 CIC use K-CAN2. The F10 CIC uses K-CAN (100 kbit/s, fault-tolerant), behind the ZGW.
+
+### Colour summary (BMW codes: BL blue, RT red, GE yellow, BR brown, GN green, WS white, SW black)
+
+- PT-CAN: H = **BL/RT**, L = **RT**
+- K-CAN2: H = **GE/RT**, L = **GE/BR**
+
+If you swap H and L, nothing breaks, but there is no communication.
 
 ## Termination
 
