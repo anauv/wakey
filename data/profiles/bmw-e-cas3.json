@@ -1,0 +1,210 @@
+{
+  "name": "BMW E-series – CAS3 (E6x/E7x/E8x/E9x)",
+  "description": "E-series KOMBI / CCC / CIC bench. Bus A = K-CAN at 100 kbit/s. Note: E-series K-CAN is a fault-tolerant (ISO 11898-3) bus; the T-2CAN-FD's high-speed transceivers work on a short bench harness but are not to spec. Bus B = PT-CAN 500 kbit/s (unused by default).",
+  "bitrate": [100000, 500000],
+  "ignition": {
+    "control": "terminal",
+    "start": "start",
+    "run": "running",
+    "crank_ms": 1200,
+    "sleep_after_s": 15
+  },
+  "outputs": [
+    {"gpio": 4, "name": "KL15 relay (optional)", "on": ["kl15", "start", "running"]}
+  ],
+  "controls": [
+    {"key": "terminal", "label": "Ignition", "type": "select", "options": ["off", "radio", "kl15", "start", "running"], "default": "off"},
+    {"key": "speed", "label": "Speed", "type": "slider", "min": 0, "max": 260, "step": 1, "default": 0, "unit": "km/h", "group": "Driving"},
+    {"key": "rpm", "label": "Engine speed", "type": "slider", "min": 0, "max": 7000, "step": 50, "default": 800, "unit": "rpm", "group": "Driving"},
+    {"key": "coolant", "label": "Coolant", "type": "slider", "min": -40, "max": 150, "step": 1, "default": 90, "unit": "°C", "group": "Engine"},
+    {"key": "fuel_l", "label": "Fuel (for JBE/HU)", "type": "slider", "min": 0, "max": 70, "step": 1, "default": 35, "unit": "L", "group": "Engine"},
+    {"key": "battery", "label": "Battery voltage", "type": "slider", "min": 10, "max": 15, "step": 0.1, "default": 14.2, "unit": "V", "group": "Engine"},
+    {"key": "outside", "label": "Outside temp", "type": "slider", "min": -40, "max": 50, "step": 0.5, "default": 15, "unit": "°C", "group": "Engine"},
+    {"key": "indicator", "label": "Indicators", "type": "select", "options": ["off", "left", "right", "hazard"], "group": "Lights", "default": "off"},
+    {"key": "lights", "label": "Lights", "type": "select", "options": ["off", "parking", "low beam"], "group": "Lights", "default": "off"},
+    {"key": "high_beam", "label": "High beam", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "fog_front", "label": "Front fog", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "fog_rear", "label": "Rear fog", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "brake_light", "label": "Brake light", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "backlight", "label": "Dimmer", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 100, "unit": "%", "group": "Lights"},
+    {"key": "handbrake", "label": "Park brake", "type": "toggle", "group": "Body", "default": 1}
+  ],
+  "messages": [
+    {
+      "name": "CAS terminal status",
+      "id": "0x130",
+      "bus": "A",
+      "period": 100,
+      "data": "00 42 69 8F 00",
+      "note": "Byte 0: 00 off, 41 KL R, 45 KL15, 55 crank. Byte 4 really holds a 4-bit counter plus 4-bit checksum (algorithm unknown); a plain counter is accepted by E6x/E9x KOMBIs.",
+      "fields": [
+        {"type": "map", "ctl": "terminal", "byte": 0, "values": ["0x00", "0x41", "0x45", "0x55", "0x45"]},
+        {"type": "counter", "byte": 4, "len": 8, "min": 0, "max": 254}
+      ]
+    },
+    {
+      "name": "Wheel speed / distance (DSC)",
+      "id": "0x1A6",
+      "bus": "A",
+      "period": 100,
+      "data": "00 00 00 00 00 00 00 F0",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Accumulating distance counters: the KOMBI derives speed from how fast they grow. Scale is empirical – calibrate with your KOMBI. WARNING: moving counters advance the odometer.",
+      "fields": [
+        {"type": "accum", "ctl": "speed", "start": 0, "len": 16, "scale": 10},
+        {"type": "accum", "ctl": "speed", "start": 16, "len": 16, "scale": 10},
+        {"type": "accum", "ctl": "speed", "start": 32, "len": 16, "scale": 10},
+        {"type": "accum", "value": 2000, "start": 48, "len": 12}
+      ]
+    },
+    {
+      "name": "Engine speed (DME)",
+      "id": "0x0AA",
+      "bus": "A",
+      "period": 100,
+      "data": "5F 59 FF 00 00 00 80 99",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "signal", "ctl": "rpm", "start": 32, "len": 16, "scale": 0.25, "min_ignition": "running"}
+      ]
+    },
+    {
+      "name": "Engine temperatures (DME)",
+      "id": "0x1D0",
+      "bus": "A",
+      "period": 200,
+      "data": "8B FF 63 CD 5D 37 CD A8",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "signal", "ctl": "coolant", "byte": 0, "offset": -48},
+        {"type": "counter", "start": 16, "len": 4, "min": 0, "max": 14}
+      ]
+    },
+    {
+      "name": "Battery voltage (DME)",
+      "id": "0x3B4",
+      "bus": "A",
+      "period": 1000,
+      "data": "00 F0 00 FC FF FF FF FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "signal", "ctl": "battery", "start": 0, "len": 12, "scale": 0.015},
+        {"type": "map", "ctl": "terminal", "start": 16, "len": 4, "values": [9, 9, 9, 9, 0]}
+      ]
+    },
+    {
+      "name": "Fuel level (JBE)",
+      "id": "0x349",
+      "bus": "A",
+      "period": 200,
+      "data": "00 00 00 00 00",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Litres = raw / 160. E60/E9x KOMBIs read the tank senders directly, so this mainly feeds head units and E8x.",
+      "fields": [
+        {"type": "signal", "ctl": "fuel_l", "start": 0, "len": 16, "scale": 0.00625},
+        {"type": "signal", "ctl": "fuel_l", "start": 16, "len": 16, "scale": 0.00625}
+      ]
+    },
+    {
+      "name": "Indicators",
+      "id": "0x1F6",
+      "bus": "A",
+      "period": 1000,
+      "data": "80 F1",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "map", "ctl": "indicator", "byte": 0, "values": ["0x80", "0x91", "0xA1", "0xB1"]}
+      ]
+    },
+    {
+      "name": "Lights",
+      "id": "0x21A",
+      "bus": "A",
+      "period": 500,
+      "data": "00 12 F7",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "map", "ctl": "lights", "start": 0, "len": 3, "values": [0, 4, 5]},
+        {"type": "flag", "ctl": "high_beam", "start": 1, "len": 1},
+        {"type": "flag", "ctl": "fog_front", "start": 5, "len": 1},
+        {"type": "flag", "ctl": "fog_rear", "start": 6, "len": 1},
+        {"type": "flag", "ctl": "brake_light", "start": 7, "len": 1}
+      ]
+    },
+    {
+      "name": "Dimmer",
+      "id": "0x202",
+      "bus": "A",
+      "period": 1000,
+      "data": "FE FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "signal", "ctl": "backlight", "byte": 0, "scale": 0.39526}
+      ]
+    },
+    {
+      "name": "Park brake",
+      "id": "0x34F",
+      "bus": "A",
+      "period": 200,
+      "data": "FD FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "map", "ctl": "handbrake", "byte": 0, "values": ["0xFD", "0xFE"]}
+      ]
+    },
+    {
+      "name": "ABS alive",
+      "id": "0x0C0",
+      "bus": "A",
+      "period": 200,
+      "data": "F0 FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 0, "len": 4, "min": 0, "max": 14}
+      ]
+    },
+    {
+      "name": "Airbag alive",
+      "id": "0x0D7",
+      "bus": "A",
+      "period": 200,
+      "data": "00 FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "byte": 0, "len": 8, "min": 0, "max": 253}
+      ]
+    },
+    {
+      "name": "Outside temperature",
+      "id": "0x2CA",
+      "bus": "A",
+      "period": 1000,
+      "data": "00 FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "enabled": false,
+      "note": "Normally sent BY the KOMBI. Enable only for a head unit without a KOMBI.",
+      "fields": [
+        {"type": "signal", "ctl": "outside", "byte": 0, "scale": 0.5, "offset": -40}
+      ]
+    },
+    {
+      "name": "Set KOMBI clock / date",
+      "id": "0x39E",
+      "bus": "A",
+      "period": 1000,
+      "data": "00 00 00 00 0F 00 00 F2",
+      "active": ["radio", "kl15", "start", "running"],
+      "enabled": false,
+      "note": "Uses the browser's clock. Enable when no head unit sets the time.",
+      "fields": [
+        {"type": "signal", "src": "$hour", "byte": 0},
+        {"type": "signal", "src": "$minute", "byte": 1},
+        {"type": "signal", "src": "$second", "byte": 2},
+        {"type": "signal", "src": "$day", "byte": 3},
+        {"type": "signal", "src": "$month", "start": 36, "len": 4},
+        {"type": "signal", "src": "$year", "start": 40, "len": 16}
+      ]
+    }
+  ]
+}

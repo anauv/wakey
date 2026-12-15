@@ -1,0 +1,303 @@
+{
+  "name": "BMW F-series – KOMBI only (no ZGW)",
+  "description": "F10/F30 KOMBI on the bench without a ZGW. Everything goes out on bus B = PT-CAN at 500 kbit/s. KOMBI pin 11 (wake) must see +12 V: wire it to KL30 or to the relay on GPIO4. Pinout per CarCluster: 1/2 +12 V, 7/8 GND, 6 CAN-H, 12 CAN-L, 11 wake.",
+  "bitrate": [500000, 500000],
+  "ignition": {
+    "control": "terminal",
+    "start": "start",
+    "run": "running",
+    "crank_ms": 1200,
+    "sleep_after_s": 20
+  },
+  "outputs": [
+    {"gpio": 4, "name": "KOMBI wake (pin 11) relay", "on": ["radio", "kl15", "start", "running"]}
+  ],
+  "controls": [
+    {"key": "terminal", "label": "Ignition", "type": "select", "options": ["off", "radio", "kl15", "start", "running"], "default": "off"},
+    {"key": "speed", "label": "Speed", "type": "slider", "min": 0, "max": 260, "step": 1, "default": 0, "unit": "km/h", "group": "Driving"},
+    {"key": "rpm", "label": "Engine speed", "type": "slider", "min": 0, "max": 7000, "step": 50, "default": 800, "unit": "rpm", "group": "Driving"},
+    {"key": "gear", "label": "Gear", "type": "select", "options": ["P", "R", "N", "D", "S"], "group": "Driving", "default": "P"},
+    {"key": "coolant", "label": "Coolant", "type": "slider", "min": -40, "max": 150, "step": 1, "default": 90, "unit": "°C", "group": "Engine"},
+    {"key": "oil", "label": "Oil", "type": "slider", "min": -40, "max": 150, "step": 1, "default": 95, "unit": "°C", "group": "Engine"},
+    {"key": "fuel", "label": "Fuel", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%", "group": "Engine"},
+    {"key": "indicator", "label": "Indicators", "type": "select", "options": ["off", "left", "right", "hazard"], "group": "Lights", "default": "off"},
+    {"key": "lights", "label": "Lights", "type": "select", "options": ["off", "parking", "low beam"], "group": "Lights", "default": "off"},
+    {"key": "high_beam", "label": "High beam", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "fog_front", "label": "Front fog", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "fog_rear", "label": "Rear fog", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "brake_light", "label": "Brake light", "type": "toggle", "group": "Lights", "default": 0},
+    {"key": "backlight", "label": "Dimmer", "type": "slider", "min": 0, "max": 100, "step": 1, "default": 100, "unit": "%", "group": "Lights"},
+    {"key": "handbrake", "label": "Park brake", "type": "toggle", "group": "Body", "default": 1}
+  ],
+  "messages": [
+    {
+      "name": "CAS terminal status (KLEMMEN)",
+      "id": "0x12F",
+      "bus": "B",
+      "period": 100,
+      "data": "00 00 86 1C F1 05 30 02",
+      "note": "Byte 1 high nibble = vehicle state, byte 2 low nibble = terminal (6 KL30B, 8 KLR, A KL15, D KL50). Values from a real F11 trace.",
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "map", "ctl": "terminal", "start": 12, "len": 4, "values": [2, 2, 5, 11, 7]},
+        {"type": "map", "ctl": "terminal", "byte": 2, "values": ["0x86", "0x88", "0x8A", "0x8D", "0x8A"]},
+        {"type": "map", "ctl": "terminal", "byte": 3, "values": ["0x1C", "0xCD", "0xDD", "0xDD", "0xDD"]},
+        {"type": "map", "ctl": "terminal", "byte": 6, "values": ["0x30", "0x30", "0x33", "0x33", "0x33"]},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0x44"}
+      ]
+    },
+    {
+      "name": "CAS legacy terminal status",
+      "id": "0x130",
+      "bus": "B",
+      "period": 100,
+      "data": "00 F0 FC FF FF",
+      "note": "E-series style frame that CAS4 still sends on K-CAN2; older head units (CIC) may use it.",
+      "fields": [
+        {"type": "map", "ctl": "terminal", "byte": 0, "values": ["0x00", "0x41", "0x45", "0x55", "0x45"]}
+      ]
+    },
+    {
+      "name": "CAS network management",
+      "id": "0x540",
+      "bus": "B",
+      "period": 640,
+      "data": "00 00 00 00 FE 00 00 40",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "AUTOSAR NM frame of the CAS (0x500 + node 0x40). Stops when ignition is off so the bus can sleep.",
+      "fields": []
+    },
+    {
+      "name": "ZGW network management",
+      "id": "0x510",
+      "bus": "B",
+      "period": 640,
+      "data": "00 00 00 00 FF FF 00 10",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Stands in for the missing gateway.",
+      "fields": []
+    },
+    {
+      "name": "Fuel level (JBE)",
+      "id": "0x349",
+      "bus": "B",
+      "period": 200,
+      "data": "00 00 00 00 00",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Two tank senders, little endian. Larger raw = less fuel: 37*256 empty, 4*256 full (F10). The KOMBI damps the needle heavily.",
+      "fields": [
+        {"type": "signal", "ctl": "fuel", "start": 0, "len": 16, "scale": -0.011837, "offset": 112.12},
+        {"type": "signal", "ctl": "fuel", "start": 16, "len": 16, "scale": -0.011837, "offset": 112.12}
+      ]
+    },
+    {
+      "name": "Indicators (FRM)",
+      "id": "0x1F6",
+      "bus": "B",
+      "period": 1000,
+      "data": "80 F1",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "map", "ctl": "indicator", "byte": 0, "values": ["0x80", "0x91", "0xA1", "0xB1"]}
+      ]
+    },
+    {
+      "name": "Lights (FRM)",
+      "id": "0x21A",
+      "bus": "B",
+      "period": 500,
+      "data": "00 C0 F7",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Parking light bit (0x04) also puts the KOMBI in night mode.",
+      "fields": [
+        {"type": "map", "ctl": "lights", "start": 0, "len": 3, "values": [0, 4, 5]},
+        {"type": "flag", "ctl": "high_beam", "start": 1, "len": 1},
+        {"type": "flag", "ctl": "fog_front", "start": 5, "len": 1},
+        {"type": "flag", "ctl": "fog_rear", "start": 6, "len": 1},
+        {"type": "flag", "ctl": "brake_light", "start": 7, "len": 1}
+      ]
+    },
+    {
+      "name": "Dimmer (FRM)",
+      "id": "0x202",
+      "bus": "B",
+      "period": 1000,
+      "data": "FE FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "signal", "ctl": "backlight", "byte": 0, "scale": 0.39526}
+      ]
+    },
+    {
+      "name": "Vehicle speed (DSC)",
+      "id": "0x1A1",
+      "bus": "B",
+      "period": 20,
+      "data": "00 C0 00 00 91",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "signal", "ctl": "speed", "start": 16, "len": 16, "scale": 0.015625},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0xA9"}
+      ]
+    },
+    {
+      "name": "Displayed engine speed (DME)",
+      "id": "0x0F3",
+      "bus": "B",
+      "period": 20,
+      "data": "00 00 00 C0 F0 FF FF FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "signal", "ctl": "rpm", "start": 12, "len": 12, "scale": 10, "min_ignition": "running"},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0x7A"}
+      ]
+    },
+    {
+      "name": "Powertrain data 2 (DME)",
+      "id": "0x3F9",
+      "bus": "B",
+      "period": 1000,
+      "data": "00 10 80 70 8A 8A 20 47",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Byte 4 coolant, byte 5 oil (degC + 48), byte 6 low nibble gear.",
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "map", "ctl": "terminal", "start": 24, "len": 2, "values": [0, 0, 0, 1, 2]},
+        {"type": "signal", "ctl": "coolant", "byte": 4, "offset": -48},
+        {"type": "signal", "ctl": "oil", "byte": 5, "offset": -48},
+        {"type": "map", "ctl": "gear", "start": 48, "len": 4, "values": [3, 2, 1, 5, 5]},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0xF1"}
+      ]
+    },
+    {
+      "name": "Gear display (EGS)",
+      "id": "0x3FD",
+      "bus": "B",
+      "period": 100,
+      "data": "00 00 80 FC FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "map", "ctl": "gear", "byte": 2, "values": ["0x20", "0x40", "0x60", "0x80", "0x81"]},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0xD6"}
+      ]
+    },
+    {
+      "name": "Park brake",
+      "id": "0x34F",
+      "bus": "B",
+      "period": 200,
+      "data": "FD FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "note": "Medium confidence (F30).",
+      "fields": [
+        {"type": "map", "ctl": "handbrake", "byte": 0, "values": ["0xFD", "0xFE"]}
+      ]
+    },
+    {
+      "name": "ABS status (DSC)",
+      "id": "0x36E",
+      "bus": "B",
+      "period": 200,
+      "data": "00 F0 FE FF 14",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0xD8"}
+      ]
+    },
+    {
+      "name": "EPS status",
+      "id": "0x2A7",
+      "bus": "B",
+      "period": 200,
+      "data": "00 F0 FE FF 14",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0x9E"}
+      ]
+    },
+    {
+      "name": "Cruise control",
+      "id": "0x289",
+      "bus": "B",
+      "period": 200,
+      "data": "00 F0 E0 E0 E1 00 EC 01",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0x82"}
+      ]
+    },
+    {
+      "name": "Seatbelt / occupancy (ACSM)",
+      "id": "0x297",
+      "bus": "B",
+      "period": 200,
+      "data": "00 E0 F1 F0 F2 F2 FE",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 6, "poly": "0x1D", "init": "0xFF", "xor": "0x28"}
+      ]
+    },
+    {
+      "name": "Tyre pressure (RDC)",
+      "id": "0x369",
+      "bus": "B",
+      "period": 200,
+      "data": "00 F0 A2 A0 A0",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 4, "poly": "0x1D", "init": "0xFF", "xor": "0xC5"}
+      ]
+    },
+    {
+      "name": "Airbag alive counter",
+      "id": "0x0D7",
+      "bus": "B",
+      "period": 200,
+      "data": "00 FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "fields": [
+        {"type": "counter", "byte": 0, "len": 8, "min": 0, "max": 253}
+      ]
+    },
+    {
+      "name": "Airbag status (unverified)",
+      "id": "0x19B",
+      "bus": "B",
+      "period": 200,
+      "data": "00 40 40 55 FD FF FF FF",
+      "active": ["radio", "kl15", "start", "running"],
+      "enabled": false,
+      "note": "Only one community source; enable if the KOMBI shows an airbag warning.",
+      "fields": [
+        {"type": "counter", "start": 8, "len": 4, "min": 0, "max": 14},
+        {"type": "crc8", "byte": 0, "from": 1, "to": 7, "poly": "0x1D", "init": "0xFF", "xor": "0xFF"}
+      ]
+    },
+    {
+      "name": "Set KOMBI clock / date",
+      "id": "0x39E",
+      "bus": "B",
+      "period": 1000,
+      "data": "00 00 00 00 0F 00 00 F2",
+      "active": ["radio", "kl15", "start", "running"],
+      "enabled": false,
+      "note": "Uses the browser's clock. Enable when no head unit sets the time (clears the 'set date/time' message).",
+      "fields": [
+        {"type": "signal", "src": "$hour", "byte": 0},
+        {"type": "signal", "src": "$minute", "byte": 1},
+        {"type": "signal", "src": "$second", "byte": 2},
+        {"type": "signal", "src": "$day", "byte": 3},
+        {"type": "signal", "src": "$month", "start": 36, "len": 4},
+        {"type": "signal", "src": "$year", "start": 40, "len": 16}
+      ]
+    }
+  ]
+}

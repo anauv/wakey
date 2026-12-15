@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wakey</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◉</span> Wakey <small id="profTitle"></small></div>
+  <div class="buses" id="busPills"></div>
+  <button id="simBtn" class="sim off" title="Master TX switch (also: BOOT button)">SENDING OFF</button>
+</header>
+
+<nav id="tabs">
+  <button data-tab="drive" class="active">Ignition</button>
+  <button data-tab="frames">Frames</button>
+  <button data-tab="sniff">Sniffer</button>
+  <button data-tab="send">Send</button>
+  <button data-tab="replay">Replay</button>
+  <button data-tab="profile">Profile</button>
+  <button data-tab="settings">Settings</button>
+</nav>
+
+<main>
+<div id="banner" class="banner" hidden></div>
+<!-- =========================================================== IGNITION -->
+<section id="tab-drive" class="tab active">
+  <div class="card">
+    <h3>Ignition <span class="hint" id="ignHint"></span></h3>
+    <div id="ignition" class="ignition"></div>
+  </div>
+  <div id="controls" class="controls"></div>
+  <div class="card" id="outCard" hidden>
+    <h3>Relay outputs <span class="hint">switch with the ignition while sending is on</span></h3>
+    <div id="outputs" class="form"></div>
+  </div>
+  <p class="hint" id="profDesc"></p>
+</section>
+
+<!-- =========================================================== FRAMES -->
+<section id="tab-frames" class="tab">
+  <div class="card">
+    <h3>Profile frames <span class="hint">what Wakey transmits for the loaded profile</span></h3>
+    <div class="tablewrap"><table class="grid" id="msgTable">
+      <thead><tr><th>On</th><th>Name</th><th>ID</th><th>Bus</th><th>Period</th><th>Data</th><th>TX</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- =========================================================== SNIFFER -->
+<section id="tab-sniff" class="tab">
+  <div class="toolbar">
+    <select id="snBus"><option value="all">Both buses</option><option value="0">Bus A</option><option value="1">Bus B</option></select>
+    <select id="snDir"><option value="all">RX + TX</option><option value="rx">RX only</option><option value="tx">TX only</option></select>
+    <input id="snFilter" placeholder="IDs: 12F, 100-1FF, !3B4" spellcheck="false">
+    <select id="snMode"><option value="table">By ID</option><option value="stream">Stream</option></select>
+    <button id="snPause">Pause</button>
+    <button id="snClear">Clear</button>
+    <button id="snRec" class="rec">● Record</button>
+    <span class="hint" id="snInfo"></span>
+  </div>
+  <div class="sniffwrap">
+    <div class="tablewrap sniff"><table class="grid mono" id="snTable">
+      <thead></thead><tbody></tbody>
+    </table></div>
+    <div class="card detail" id="snDetail" hidden></div>
+  </div>
+  <div class="recbar" id="recBar" hidden>
+    <span id="recInfo"></span>
+    <button id="recSave">Download .log</button>
+    <button id="recUpload">Save to Wakey for replay</button>
+    <button id="recDiscard">Discard</button>
+  </div>
+</section>
+
+<!-- =========================================================== SEND -->
+<section id="tab-send" class="tab">
+  <div class="card">
+    <h3>Send a frame</h3>
+    <form id="sendForm" class="form">
+      <label>Bus <select name="bus"><option value="0">A</option><option value="1">B</option></select></label>
+      <label>ID (hex) <input name="id" value="12F" class="mono" size="8"></label>
+      <label>Data (hex) <input name="data" value="00 00 00 00 00 00 00 00" class="mono" size="26"></label>
+      <label>Period ms <input name="period" type="number" value="0" min="0" style="width:6em"></label>
+      <label class="chk"><input type="checkbox" name="ext"> Extended</label>
+      <button type="submit">Send</button>
+    </form>
+    <p class="hint">Period 0 = send once. A period adds it to the list below.</p>
+    <div class="tablewrap"><table class="grid mono" id="perTable">
+      <thead><tr><th>Bus</th><th>ID</th><th>Data</th><th>Period</th><th></th></tr></thead><tbody></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>A ↔ B self test</h3>
+    <p>Wire <b>CANH A–CANH B</b> and <b>CANL A–CANL B</b>, and set both buses to the same bitrate. Wakey then sends a frame each way. If A→B fails, try the other MCP2518FD clock setting (20/40 MHz).</p>
+    <button id="selfTest">Run self test</button> <span id="selfTestRes" class="mono"></span>
+  </div>
+</section>
+
+<!-- =========================================================== REPLAY -->
+<section id="tab-replay" class="tab">
+  <div class="card">
+    <h3>Logs on Wakey <span class="hint" id="fsInfo"></span></h3>
+    <div class="tablewrap"><table class="grid" id="logTable">
+      <thead><tr><th>File</th><th>Size</th><th></th></tr></thead><tbody></tbody>
+    </table></div>
+    <form id="upForm" class="form"><input type="file" name="f" accept=".log,.txt"> <button>Upload candump .log</button></form>
+  </div>
+  <div class="card">
+    <h3>Replay options</h3>
+    <div class="form">
+      <label>Bus <select id="rpMode"><option value="0">Auto (can0/A → A, can1/B → B)</option><option value="1">Everything → A</option><option value="2">Everything → B</option></select></label>
+      <label>Speed <input id="rpSpeed" type="number" value="1" step="0.1" min="0.1" style="width:5em"></label>
+      <label class="chk"><input type="checkbox" id="rpLoop"> Loop</label>
+      <label class="chk"><input type="checkbox" id="rpSkip" checked> Skip IDs that the profile is sending</label>
+    </div>
+    <p id="rpStatus" class="mono"></p>
+    <button id="rpStop">Stop replay</button>
+  </div>
+</section>
+
+<!-- =========================================================== PROFILE -->
+<section id="tab-profile" class="tab">
+  <div class="card">
+    <h3>Profiles</h3>
+    <div class="tablewrap"><table class="grid" id="profTable"><thead><tr><th>Name</th><th>Size</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>Editor <span class="hint">JSON format: see docs/PROFILES.md in the repository</span></h3>
+    <div class="form"><label>Name <input id="edName" class="mono"></label>
+      <button id="edSave">Validate &amp; save</button><span id="edMsg" class="hint"></span></div>
+    <textarea id="editor" spellcheck="false"></textarea>
+  </div>
+</section>
+
+<!-- =========================================================== SETTINGS -->
+<section id="tab-settings" class="tab">
+  <form id="setForm">
+  <div class="card">
+    <h3>CAN buses</h3>
+    <div class="buscfg" id="busCfg"></div>
+    <label>MCP2518FD clock (bus A) <select name="mcpOscMHz"><option value="40">40 MHz (T-2CAN-FD V1.0)</option><option value="20">20 MHz</option></select></label>
+  </div>
+  <div class="card">
+    <h3>Wi-Fi</h3>
+    <label>Mode <select name="wifiMode"><option value="0">Own access point</option><option value="1">Join my network (falls back to AP)</option></select></label>
+    <label>AP name <input name="apSsid"></label>
+    <label>AP password <input name="apPass" type="password" placeholder="unchanged (min 8)"></label>
+    <label>Network SSID <input name="staSsid"></label>
+    <label>Network password <input name="staPass" type="password" placeholder="unchanged"></label>
+    <label>Hostname <input name="hostname"> <span class="hint">http://&lt;hostname&gt;.local</span></label>
+  </div>
+  <div class="card">
+    <h3>Power-up</h3>
+    <label class="chk"><input type="checkbox" name="autostart"> Start sending on power-up</label>
+    <label>Ignition at power-up <input name="autoIgnition" placeholder="e.g. kl15 (empty = profile default)"></label>
+  </div>
+  <div class="card">
+    <button type="submit">Save &amp; reboot</button> <span class="hint" id="sysInfo"></span>
+  </div>
+  </form>
+  <div class="card">
+    <h3>Firmware update</h3>
+    <form id="otaForm" class="form">
+      <select name="kind"><option value="fw">firmware.bin</option><option value="fs">littlefs.bin (web UI + profiles)</option></select>
+      <input type="file" name="f" accept=".bin"> <button>Upload</button> <span id="otaMsg" class="hint"></span>
+    </form>
+    <p class="hint">Updating littlefs.bin replaces the bundled profiles and the logs. Download any edited profiles first.</p>
+  </div>
+</section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

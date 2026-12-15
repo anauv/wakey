@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <style>
+      .box{fill:#fff;stroke:#222;stroke-width:2}
+      .wakey{fill:#1d2026;stroke:#111;stroke-width:2}
+      .opt{fill:#fafafa;stroke:#888;stroke-width:1.5;stroke-dasharray:6 4}
+      .kl30{stroke:#d32f2f;stroke-width:3;fill:none}
+      .kl31{stroke:#222;stroke-width:3;fill:none}
+      .ah{stroke:#ef7d00;stroke-width:3;fill:none}
+      .al{stroke:#ef7d00;stroke-width:3;fill:none;stroke-dasharray:9 5}
+      .bh{stroke:#1e63d6;stroke-width:3;fill:none}
+      .bl{stroke:#1e63d6;stroke-width:3;fill:none;stroke-dasharray:9 5}
+      .kh{stroke:#9a9a9a;stroke-width:2.5;fill:none}
+      .kl{stroke:#9a9a9a;stroke-width:2.5;fill:none;stroke-dasharray:8 5}
+      .gnd{stroke:#222;stroke-width:2;fill:none}
+      .thin{stroke:#666;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+      .t{fill:#222}
+      .tw{fill:#eef1f5}
+      .dim{fill:#666;font-size:11.5px}
+      .h{font-weight:700;font-size:15px}
+      .pin{font-size:11px;fill:#eef1f5;font-family:Menlo,Consolas,monospace}
+      .net{font-size:11.5px;font-weight:700}
+      .j{fill:#222}
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="24" y="30" class="t" font-size="20" font-weight="700">Wakey – bench wiring: LilyGO T-2CAN-FD on a BMW F-series ZGW bench</text>
+  <text x="24" y="50" class="dim">Bus A → ZGW K-CAN2 (where the CAS4 lives, 500 kbit/s) · Bus B → PT-CAN with the KOMBI (500 kbit/s). The ZGW gateways the CAS frames to PT-CAN and K-CAN.</text>
+  <text x="24" y="66" class="dim">E-series (CAS3) bench: bus A → K-CAN at 100 kbit/s (KOMBI, CCC/CIC), bus B → PT-CAN. Both CAN channels are galvanically isolated: SGND must go to KL31.</text>
+
+  <!-- ===== rails -->
+  <path class="kl30" d="M230 90 H1180"/>
+  <text x="1105" y="83" class="net" fill="#d32f2f">KL30 +12 V</text>
+  <path class="kl31" d="M230 760 H1180"/>
+  <text x="1110" y="780" class="net">KL31 GND</text>
+
+  <!-- ===== legend (top left) -->
+  <g transform="translate(24 104)">
+    <text class="t" font-weight="700">Legend</text>
+    <path class="ah" d="M0 18 H34"/><text x="42" y="22" class="dim">Bus A CAN-H</text>
+    <path class="al" d="M0 36 H34"/><text x="42" y="40" class="dim">Bus A CAN-L</text>
+    <path class="bh" d="M0 54 H34"/><text x="42" y="58" class="dim">Bus B CAN-H</text>
+    <path class="bl" d="M0 72 H34"/><text x="42" y="76" class="dim">Bus B CAN-L</text>
+    <path class="kh" d="M0 90 H34"/><text x="42" y="94" class="dim">bench harness</text>
+    <path class="kl30" d="M0 108 H34"/><text x="42" y="112" class="dim">KL30</text>
+    <path class="kl31" d="M110 108 H144"/><text x="152" y="112" class="dim">KL31</text>
+    <text y="138" class="dim">Twist each H/L pair, keep</text>
+    <text y="152" class="dim">stubs short (&lt; 30 cm).</text>
+    <text y="170" class="dim">Power off, measure H–L:</text>
+    <text y="184" class="dim">aim for ~60 Ω per bus.</text>
+  </g>
+
+  <!-- ===== PSU -->
+  <rect class="box" x="30" y="330" width="160" height="130" rx="8"/>
+  <text x="110" y="360" text-anchor="middle" class="t h">Bench PSU</text>
+  <text x="110" y="380" text-anchor="middle" class="dim">12–14 V, ≥ 5 A</text>
+  <text x="178" y="351" class="t" font-weight="700">+</text>
+  <text x="178" y="451" class="t" font-weight="700">−</text>
+  <path class="kl30" d="M190 346 H230 V90"/>
+  <path class="kl31" d="M190 446 H230 V760"/>
+  <rect x="220" y="200" width="20" height="44" fill="#fff" stroke="#d32f2f" stroke-width="2"/>
+  <text x="235" y="262" class="dim" font-size="10.5">F1 10 A</text>
+
+  <!-- ===== Wakey board -->
+  <rect class="wakey" x="320" y="190" width="300" height="380" rx="10"/>
+  <text x="470" y="222" text-anchor="middle" class="tw h">LilyGO T-2CAN-FD</text>
+  <text x="470" y="242" text-anchor="middle" class="tw" font-size="12">ESP32-S3 · Wi-Fi web UI · runs Wakey</text>
+  <text x="340" y="282" class="tw" font-size="12">Power in (screw terminal)</text>
+  <text x="340" y="298" class="dim" fill="#aab">7–28 V, reverse-protected (SS24)</text>
+  <text x="430" y="342" class="tw" font-size="12">CAN A · MCP2518FD</text>
+  <text x="430" y="358" class="dim" fill="#aab">120 Ω fitted (RZ2)</text>
+  <text x="430" y="462" class="tw" font-size="12">CAN B · ESP32 TWAI</text>
+  <text x="430" y="478" class="dim" fill="#aab">120 Ω fitted (RZ1)</text>
+  <text x="340" y="540" class="dim" fill="#aab">USB-C: flashing + serial log</text>
+  <text x="340" y="556" class="dim" fill="#aab">BOOT button: sending on/off</text>
+
+  <rect x="312" y="258" width="16" height="14" fill="#2e7d32"/>
+  <rect x="312" y="308" width="16" height="14" fill="#2e7d32"/>
+  <text x="300" y="270" text-anchor="end" class="t" font-weight="700">+</text>
+  <text x="300" y="320" text-anchor="end" class="t" font-weight="700">−</text>
+  <path class="kl30" d="M280 90 V265 H312"/>
+  <rect x="270" y="140" width="20" height="40" fill="#fff" stroke="#d32f2f" stroke-width="2"/>
+  <text x="296" y="165" class="dim">F2 2 A</text>
+  <path class="kl31" d="M312 315 H262 V760"/>
+  <circle cx="280" cy="90" r="4" class="j"/><circle cx="262" cy="760" r="4" class="j"/>
+
+  <!-- terminals -->
+  <rect x="606" y="300" width="18" height="80" fill="#2e7d32"/>
+  <text x="600" y="310" text-anchor="end" class="pin">DGNDA</text>
+  <text x="600" y="330" text-anchor="end" class="pin">CANHA</text>
+  <text x="600" y="350" text-anchor="end" class="pin">CANLA</text>
+  <text x="600" y="370" text-anchor="end" class="pin">SGNDA</text>
+  <rect x="606" y="420" width="18" height="80" fill="#2e7d32"/>
+  <text x="600" y="430" text-anchor="end" class="pin">DGNDB</text>
+  <text x="600" y="450" text-anchor="end" class="pin">CANHB</text>
+  <text x="600" y="470" text-anchor="end" class="pin">CANLB</text>
+  <text x="600" y="490" text-anchor="end" class="pin">SGNDB</text>
+
+  <!-- DGND: optional chassis/shield -->
+  <path class="thin" d="M624 306 H646"/><path class="thin" d="M624 426 H646"/>
+  <g class="gnd"><path d="M646 298 V314 M651 300 V312 M656 303 V309"/><path d="M646 418 V434 M651 420 V432 M656 423 V429"/></g>
+  <text x="662" y="310" class="dim">DGND (opt.)</text>
+  <text x="662" y="430" class="dim">DGND (opt.)</text>
+  <!-- SGND: required to KL31 -->
+  <path class="kl31" d="M624 366 H650 V376" stroke-width="2.5"/><path class="gnd" d="M640 376 H660 M644 381 H656 M648 386 H652"/>
+  <path class="kl31" d="M624 486 H650 V496" stroke-width="2.5"/><path class="gnd" d="M640 496 H660 M644 501 H656 M648 506 H652"/>
+  <text x="664" y="384" class="net">→ KL31</text>
+  <text x="664" y="504" class="net">→ KL31</text>
+
+  <!-- ===== Bus A: Wakey A → ZGW K-CAN2 -->
+  <path class="ah" d="M624 326 H760 V150 H880"/>
+  <path class="al" d="M624 346 H780 V170 H880"/>
+  <text x="790" y="142" class="net" fill="#ef7d00">K-CAN2</text>
+
+  <!-- ===== Bus B: Wakey B → PT-CAN (ZGW + KOMBI) -->
+  <path class="bh" d="M624 446 H800 V230"/>
+  <path class="bl" d="M624 466 H820 V250"/>
+  <path class="bh" d="M800 230 H880"/><path class="bl" d="M820 250 H880"/>
+  <path class="bh" d="M800 420 H880"/><path class="bl" d="M820 440 H880"/>
+  <circle cx="800" cy="420" r="4" class="j"/><circle cx="820" cy="440" r="4" class="j"/>
+  <text x="826" y="342" class="net" fill="#1e63d6">PT-CAN</text>
+
+  <!-- ===== modules -->
+  <rect class="box" x="880" y="120" width="210" height="160" rx="8"/>
+  <text x="985" y="200" text-anchor="middle" class="t h">ZGW</text>
+  <text x="985" y="218" text-anchor="middle" class="dim">central gateway</text>
+  <text x="888" y="154" class="dim">K-CAN2 H</text><text x="888" y="174" class="dim">K-CAN2 L</text>
+  <text x="888" y="234" class="dim">PT-CAN H</text><text x="888" y="254" class="dim">PT-CAN L</text>
+  <text x="1082" y="154" text-anchor="end" class="dim">K-CAN H</text><text x="1082" y="174" text-anchor="end" class="dim">K-CAN L</text>
+
+  <rect class="box" x="880" y="390" width="210" height="80" rx="8"/>
+  <text x="985" y="416" text-anchor="middle" class="t h">KOMBI</text>
+  <text x="888" y="424" class="dim">PT-CAN H</text><text x="888" y="444" class="dim">PT-CAN L</text>
+  <text x="1082" y="462" text-anchor="end" class="dim">+ wake line (KL30/KL15)</text>
+
+  <rect class="box" x="880" y="520" width="210" height="80" rx="8"/>
+  <text x="985" y="548" text-anchor="middle" class="t h">Head unit</text>
+  <text x="985" y="566" text-anchor="middle" class="dim">CIC / NBT (+ MOST ring)</text>
+  <text x="1082" y="584" text-anchor="end" class="dim">K-CAN H/L</text>
+
+  <!-- ZGW K-CAN → head unit (bench harness, not Wakey) -->
+  <path class="kh" d="M1090 150 H1140 V560 H1090"/>
+  <path class="kl" d="M1090 170 H1160 V580 H1090"/>
+  <text x="1172" y="370" class="dim" transform="rotate(90 1172 370)">K-CAN 100 kbit/s (fault-tolerant)</text>
+
+  <!-- module power -->
+  <path class="kl30" d="M985 90 V120" stroke-width="2"/>
+  <text x="975" y="112" text-anchor="end" class="dim">every module: KL30 + KL31 from the PSU</text>
+  <path class="kl31" d="M985 600 V760" stroke-width="2"/>
+  <circle cx="985" cy="760" r="4" class="j"/>
+
+  <!-- ===== optional relay -->
+  <rect class="opt" x="330" y="610" width="300" height="104" rx="8"/>
+  <text x="345" y="633" class="t" font-weight="700">Optional relay module</text>
+  <text x="345" y="652" class="dim">IN ← GPIO4 · VCC ← 5V pin · GND ← GND pin</text>
+  <text x="345" y="670" class="dim">COM ← KL30 (fused) · NO → KL15 / wake wire</text>
+  <text x="345" y="688" class="dim">Switches with the ignition state (profile "outputs").</text>
+  <text x="345" y="704" class="dim">Use a module that triggers from 3.3 V logic.</text>
+  <path class="thin" d="M420 570 V610"/><text x="426" y="594" class="dim">IO4 (header)</text>
+  <path class="thin" d="M630 650 H700 V690 H860"/><text x="706" y="684" class="dim">KL15 / wake → modules</text>
+</svg>
