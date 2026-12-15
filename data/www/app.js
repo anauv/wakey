@@ -480,6 +480,22 @@ function updatePeriodic() {
 }
 $('#selfTest').onclick = () => api('/api/selftest', {});
 
+// check-control tester: 0x5C0 = 40 <id_lo> <id_hi> 29/28 FF FF FF FF (set/clear)
+const CC = [['Seatbelt', 0x4D], ['Door open', 0x0F], ['Park brake (yellow)', 0x18], ['Park brake (red)', 0x47],
+  ['Check engine', 0x22], ['DSC fault', 0x23], ['DSC off', 0x24], ['Tyre pressure', 0x55], ['Washer fluid low', 0x5B],
+  ['Brake pad wear', 0x53], ['Battery/charging', 0x30], ['Oil level', 0x2D], ['Airbag', 0x26]];
+if ($('#ccSel')) {
+  $('#ccSel').replaceChildren(...CC.map(([n, id]) => el('option', { value: id }, `${n} (0x${hex(id, 2)})`)));
+  const ccId = () => { const c = $('#ccCustom').value.trim(); return c ? parseInt(c, 16) : +$('#ccSel').value; };
+  const ccSend = op => {   // op: 0x29 set, 0x28 clear
+    const id = ccId();
+    api('/api/send', { bus: +$('#ccBus').value, id: '5C0', data: `40 ${hex(id & 0xFF, 2)} ${hex((id >> 8) & 0xFF, 2)} ${hex(op, 2)} FF FF FF FF` })
+      .then(() => toast(`Check-control ${op === 0x29 ? 'set' : 'cleared'}: 0x${hex(id, 2)}`));
+  };
+  $('#ccSet').onclick = () => ccSend(0x29);
+  $('#ccClear').onclick = () => ccSend(0x28);
+}
+
 // ------------------------------------------------------------------ diagnosis (UDS)
 $('#vinScan').onclick = () => api('/api/uds-scan', {}).then(() => toast('Reading VIN from all modules…'));
 $('#udsSend').onclick = () => {
