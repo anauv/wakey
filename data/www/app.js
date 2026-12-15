@@ -676,6 +676,39 @@ function fpHold(g, press, release) {
   g.addEventListener('pointerup', release);
   g.addEventListener('pointerleave', e => { if (e.buttons) release(); });
 }
+// Reusable rotary knob: grab anywhere and turn it like a real knob (~9° per step),
+// plus mouse wheel. step(up) fires one detent; click (no turn) calls onClick.
+// Drag tracking lives on window so the pointer can leave the small knob while turning.
+function makeKnob(sel, dot, dcx, dcy, step, onClick) {
+  const k = $(sel); if (!k) return;
+  let ang = 0;
+  const detent = up => { step(up); ang += up ? 9 : -9; if (dot) dot.setAttribute('transform', `rotate(${ang} ${dcx} ${dcy})`); };
+  k.addEventListener('wheel', e => { e.preventDefault(); detent(e.deltaY < 0); }, { passive: false });
+  const center = () => { const r = k.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  let last = 0, acc = 0, turned = false;
+  const onMove = e => {
+    const [cx, cy] = center();
+    const a = Math.atan2(e.clientY - cy, e.clientX - cx);
+    let d = (a - last) * 180 / Math.PI;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    acc += d; last = a;
+    while (acc >= 9) { detent(true); acc -= 9; turned = true; }
+    while (acc <= -9) { detent(false); acc += 9; turned = true; }
+  };
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    if (!turned && onClick) onClick();
+  };
+  k.addEventListener('pointerdown', e => {
+    if (e.target.closest('[data-idc]')) return;   // let the 5-way stick / OK handle their own presses
+    e.preventDefault();
+    const [cx, cy] = center();
+    last = Math.atan2(e.clientY - cy, e.clientX - cx); acc = 0; turned = false;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  });
+}
 // presets 1..8 (0xA2 MEM, press value = 2^(2N-1), little-endian) drawn into the SVG strip
 (() => {
   const pg = $('#fpPresets'); if (!pg) return;
@@ -695,20 +728,11 @@ $('[data-fp="prev"]')?.addEventListener('pointerdown', () => fpTap('A3', 'FD FF'
 $('[data-fp="next"]')?.addEventListener('pointerdown', () => fpTap('A3', 'FE FF', 'FC FF'));
 // eject 0xA1 = 02 FF (mute = 04 FF, sent from the knob click); release = 00 00
 $('[data-fp="eject"]')?.addEventListener('pointerdown', () => fpTap('A1', '02 FF'));
-// volume knob 0xF1: byte0 = KNOB(1=turning), byte1 = 0xFC | DIRECTION (2=cw/up, 1=ccw/down); click = mute
-(() => {
-  const knob = $('#fpKnob'); if (!knob) return;
-  const dot = $('#fpVolDot'); let ang = 0;
-  const turn = up => {
-    fpSend('F1', up ? '01 FE' : '01 FD'); setTimeout(() => fpSend('F1', '00 FC'), 40);
-    ang += up ? 16 : -16; if (dot) dot.setAttribute('transform', `rotate(${ang} 290 90)`);
-  };
-  knob.addEventListener('wheel', e => { e.preventDefault(); turn(e.deltaY < 0); }, { passive: false });
-  let dy = 0, drag = false, moved = 0;
-  knob.addEventListener('pointerdown', e => { drag = true; moved = 0; dy = e.clientY; try { knob.setPointerCapture(e.pointerId); } catch { } });
-  knob.addEventListener('pointermove', e => { if (!drag) return; while (Math.abs(e.clientY - dy) >= 12) { const up = e.clientY < dy; turn(up); moved++; dy += up ? -12 : 12; } });
-  knob.addEventListener('pointerup', () => { if (drag && moved === 0) fpTap('A1', '04 FF'); drag = false; });
-})();
+// volume knob 0xF1: byte0 = KNOB(1=turning), byte1 = 0xFC | DIRECTION (2=cw/up, 1=ccw/down); click = mute.
+// Rotary drag: grab anywhere on the knob and turn it like the real one (every ~9° = one step).
+makeKnob('#fpKnob', $('#fpVolDot'), 290, 90,
+  up => { fpSend('F1', up ? '01 FE' : '01 FD'); setTimeout(() => fpSend('F1', '00 FC'), 40); },
+  () => fpTap('A1', '04 FF'));
 
 // ------------------------------------------------------------------ iDrive controller (ZBE)
 const idBus = () => +$('#idBus').value;
@@ -736,15 +760,7 @@ function idTurn(up) {
   api('/api/idrive', { rotate: up ? 4 : -4 }).catch(() => { });
   idShow(`rotate ${up ? 'CW' : 'CCW'}`);
 }
-(() => {
-  const k = $('#idKnob');
-  if (!k) return;
-  k.addEventListener('wheel', e => { e.preventDefault(); idTurn(e.deltaY < 0); }, { passive: false });
-  let dy = 0, drag = false;
-  k.addEventListener('pointerdown', e => { if (e.target.closest('[data-idc]')) return; drag = true; dy = e.clientY; k.setPointerCapture(e.pointerId); });
-  k.addEventListener('pointermove', e => { if (!drag) return; while (Math.abs(e.clientY - dy) >= 12) { const up = e.clientY < dy; idTurn(up); dy += up ? -12 : 12; } });
-  k.addEventListener('pointerup', () => { drag = false; });
-})();
+makeKnob('#idKnob', null, 0, 0, up => idTurn(up), null);
 // Connect: start/stop the controller stream (0x264/0x267 + heartbeat)
 $('#idConnect').onchange = e => {
   api('/api/idrive', { enabled: e.target.checked, bus: idBus() });
