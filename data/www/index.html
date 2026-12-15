@@ -18,6 +18,7 @@
   <button data-tab="frames">Frames</button>
   <button data-tab="sniff">Sniffer</button>
   <button data-tab="faceplate">Faceplate</button>
+  <button data-tab="idrive">iDrive</button>
   <button data-tab="send">Send</button>
   <button data-tab="replay">Replay</button>
   <button data-tab="profile">Profile</button>
@@ -123,6 +124,39 @@
       <div class="fp-presets" id="fpPresets"></div>
     </div>
     <p class="hint" id="fpMsg">Volume knob: mouse wheel or drag to turn, click to mute. Presets 1–8, ◁ ▷ seek, ⏏ eject all send on press.</p>
+  </div>
+</section>
+
+<!-- =========================================================== IDRIVE -->
+<section id="tab-idrive" class="tab">
+  <div class="card">
+    <h3>iDrive controller <span class="hint">emulate the rotary controller (ZBE) — rotate, click and 5-way stick</span></h3>
+    <p class="banner err" style="position:static;margin:0 0 12px">⚠ Experimental. The ZBE rotary/button codes are not in a verified source, so these are best-guess frames (CIC/NBT). Test on your head unit; if a button does nothing, capture your real ZBE (0x67) in the Sniffer and send me the 0x264/0x267 bytes and I’ll lock them exact.</p>
+    <div class="form" style="margin-bottom:12px">
+      <label>Bus <select id="idBus"><option value="0">A</option><option value="1">B</option></select></label>
+      <label class="row" style="margin:0"><input type="checkbox" id="idConnect"> Keepalive (announce controller)</label>
+      <span class="hint" id="idMsg"></span>
+    </div>
+    <div class="idrive">
+      <div class="id-row">
+        <button class="fp-btn" data-idc="menu">MENU</button>
+        <button class="fp-btn" data-idc="option">OPTION</button>
+      </div>
+      <div class="id-knob" id="idKnob" title="Scroll or drag to rotate · click = OK">
+        <div class="id-stick" data-idc="up" style="grid-area:up">▲</div>
+        <div class="id-stick" data-idc="left" style="grid-area:left">◀</div>
+        <div class="id-ok" data-idc="ok" style="grid-area:ok">OK</div>
+        <div class="id-stick" data-idc="right" style="grid-area:right">▶</div>
+        <div class="id-stick" data-idc="down" style="grid-area:down">▼</div>
+      </div>
+      <div class="id-row">
+        <button class="fp-btn" data-idc="back">BACK</button>
+        <button class="fp-btn" data-idc="radio">RADIO</button>
+        <button class="fp-btn" data-idc="media">MEDIA</button>
+        <button class="fp-btn" data-idc="nav">NAV</button>
+        <button class="fp-btn" data-idc="tel">TEL</button>
+      </div>
+    </div>
   </div>
 </section>
 

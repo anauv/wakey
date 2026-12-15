@@ -711,6 +711,49 @@ $('[data-fp="eject"]').onclick = () => fpTap('A1', '01 00');
   knob.addEventListener('pointerup', () => { if (dragging && Math.abs(moved) < 6) fpTap('A1', '04 00'); dragging = false; });
 })();
 
+// ------------------------------------------------------------------ iDrive controller (ZBE, experimental)
+const idBus = () => +$('#idBus').value;
+const idSend = (id, data) => api('/api/send', { bus: idBus(), id, data }).catch(() => { });
+const idShow = s => { const m = $('#idMsg'); if (m) m.textContent = s; };
+// 0x267 button: byte3 = state, byte4 = category, byte5 = select. EXPERIMENTAL codes.
+const ID_BTN = {
+  menu: ['C0', 1], option: ['C0', 2], back: ['C0', 3], radio: ['C0', 4], media: ['C0', 5], nav: ['C0', 6], tel: ['C0', 7],
+  up: ['DD', 1], down: ['DD', 2], left: ['DD', 3], right: ['DD', 4], ok: ['DE', 1],
+};
+function idBtn(name, state) {
+  const m = ID_BTN[name]; if (!m) return;
+  idSend('267', `00 00 00 ${state ? '01' : '00'} ${m[0]} ${hex(m[1], 2)} 00 00`);
+}
+$$('[data-idc]').forEach(b => {
+  const name = b.dataset.idc;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); idBtn(name, 1); idShow(`267 ${name} press`); });
+  b.addEventListener('pointerup', () => idBtn(name, 0));
+  b.addEventListener('pointerleave', e => { if (e.buttons) idBtn(name, 0); });
+});
+// rotary 0x264: byte3 = rolling position, byte4 = 0x01 (enabled)
+let idPos = 0;
+function idTurn(up) {
+  idPos = (idPos + (up ? 1 : 255)) & 0xFF;
+  idSend('264', `00 00 00 ${hex(idPos, 2)} 01 00 00 00`);
+  idShow(`264 rotate ${up ? 'CW' : 'CCW'} → pos ${idPos}`);
+}
+(() => {
+  const k = $('#idKnob');
+  if (!k) return;
+  k.addEventListener('wheel', e => { e.preventDefault(); idTurn(e.deltaY < 0); }, { passive: false });
+  let dy = 0, drag = false;
+  k.addEventListener('pointerdown', e => { if (e.target.closest('[data-idc]')) return; drag = true; dy = e.clientY; k.setPointerCapture(e.pointerId); });
+  k.addEventListener('pointermove', e => { if (!drag) return; while (Math.abs(e.clientY - dy) >= 12) { const up = e.clientY < dy; idTurn(up); dy += up ? -12 : 12; } });
+  k.addEventListener('pointerup', () => { drag = false; });
+})();
+// keepalive: announce the controller (0x277 presence) a few times a second
+let idKA = null;
+$('#idConnect').onchange = e => {
+  clearInterval(idKA); idKA = null;
+  if (e.target.checked) { idKA = setInterval(() => idSend('277', '1D E1 00 F0 FF 7F DE 04'), 200); idShow('keepalive on'); }
+  else idShow('keepalive off');
+};
+
 // ------------------------------------------------------------------ websocket
 let ws, wsTimer;
 function connect() {
