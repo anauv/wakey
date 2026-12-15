@@ -33,15 +33,15 @@ Pin data comes from LilyGO's `pin_config.h` and the *T-2Can-Fd_V1.0* schematic i
 
 | Bus | Speed | What is on it | Connect Wakey |
 |---|---|---|---|
-| **K-CAN2** | 500 kbit/s, high-speed | **CAS4**, FRM, JBE, FZD. Terminated in the ZGW and JBE | **Bus A** |
+| **K-CAN2** | 500 kbit/s, high-speed | **CAS4**, FRM, JBE, FZD, and the head unit: **NBT, NBT EVO, and the F20/F30 CIC**. Terminated in the ZGW and JBE | **Bus A** |
 | **PT-CAN** | 500 kbit/s, high-speed | **KOMBI**, DME, DSC, EGS. Terminated in the KOMBI and EMF | **Bus B** |
-| K-CAN | 100 kbit/s, **fault-tolerant** | CIC/NBT and comfort modules | leave it to the ZGW |
+| K-CAN | 100 kbit/s, **fault-tolerant** | **F10 CIC** and comfort modules | leave it to the ZGW |
 
-On the bench, Wakey replaces the CAS on K-CAN2. The ZGW then gateways 0x12F (terminal status) to PT-CAN and K-CAN, just as in the car. The engine and chassis signals (speed, rpm, temperatures, gear, ABS/EPS/airbag alive frames) go straight onto PT-CAN, where the KOMBI sits.
+On the bench, Wakey replaces the CAS on K-CAN2. An NBT, NBT EVO or F20/F30 CIC sits on that same K-CAN2 bus, so it sees the CAS frames directly. The ZGW gateways 0x12F (terminal status) to PT-CAN, and to K-CAN for an F10 CIC, just as in the car. The engine and chassis signals (speed, rpm, temperatures, gear, ABS/EPS/airbag alive frames) go straight onto PT-CAN, where the KOMBI sits.
 
 If a frame needs to be on the other bus, open the **Frames** tab and switch that frame's bus while it runs.
 
-Some NBT EVO head units reportedly sit on a 500 kbit/s bus. If your head unit doesn't react, sniff its bus in listen-only mode first.
+Not sure which bus your head unit uses? Sniff it in listen-only mode first. K-CAN2 runs at 500 kbit/s and K-CAN at 100 kbit/s.
 
 ### F-series KOMBI without a ZGW: profile `bmw-f-kombi-direct`
 

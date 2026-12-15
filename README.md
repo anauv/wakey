@@ -34,7 +34,7 @@ Wakey stands in for the CAS on a test bench. It switches the ignition (off / rad
 | `bmw-f-kombi-direct` | F10/F30 KOMBI alone, no ZGW | – | PT-CAN, 500k (everything) |
 | `bmw-e-cas3` | E6x/E7x/E8x/E9x KOMBI and CCC/CIC | K-CAN, 100k | PT-CAN, 500k |
 
-> **Where does the CAS sit?** On F-series cars the CAS4 is on **K-CAN2 (500 kbit/s)**, not on K-CAN. The KOMBI sits on **PT-CAN**. The ZGW gateways the CAS terminal frame (0x12F) to PT-CAN and to K-CAN, where the CIC/NBT lives. So on a ZGW bench, connect bus A to the ZGW's K-CAN2 pins and bus B to PT-CAN. The details are in [docs/WIRING.md](docs/WIRING.md).
+> **Where does the CAS sit?** On F-series cars the CAS4 is on **K-CAN2 (500 kbit/s)**, not on K-CAN. The KOMBI sits on **PT-CAN**. NBT, NBT EVO and the F20/F30 CIC also sit on K-CAN2. Only an F10 CIC uses K-CAN (100 kbit/s), which the ZGW feeds. So on a ZGW bench, connect bus A to K-CAN2 (ZGW and head unit) and bus B to PT-CAN. The details are in [docs/WIRING.md](docs/WIRING.md).
 
 Frame layouts come from public community research: real F11 traces, superwofy's DBCs, r00li's CarCluster, loopybunny's E-series database and others. Every CRC constant in the F-series profiles was checked against captured frames. The sources are in [docs/PROFILES.md](docs/PROFILES.md#sources).
 

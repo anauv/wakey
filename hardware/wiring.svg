@@ -25,8 +25,8 @@
   </defs>
   <rect width="1200" height="800" fill="#ffffff"/>
   <text x="24" y="30" class="t" font-size="20" font-weight="700">Wakey – bench wiring: LilyGO T-2CAN-FD on a BMW F-series ZGW bench</text>
-  <text x="24" y="50" class="dim">Bus A → ZGW K-CAN2 (where the CAS4 lives, 500 kbit/s) · Bus B → PT-CAN with the KOMBI (500 kbit/s). The ZGW gateways the CAS frames to PT-CAN and K-CAN.</text>
-  <text x="24" y="66" class="dim">E-series (CAS3) bench: bus A → K-CAN at 100 kbit/s (KOMBI, CCC/CIC), bus B → PT-CAN. Both CAN channels are galvanically isolated: SGND must go to KL31.</text>
+  <text x="24" y="50" class="dim">Bus A → K-CAN2, 500 kbit/s (CAS4 side: ZGW, NBT / NBT EVO, F20/F30 CIC) · Bus B → PT-CAN, 500 kbit/s (KOMBI). The ZGW gateways the CAS frames to the other buses.</text>
+  <text x="24" y="66" class="dim">F10 CIC sits on K-CAN (100k, via the ZGW). E-series (CAS3): bus A → K-CAN 100 kbit/s, bus B → PT-CAN. Both CAN channels are galvanically isolated: SGND must go to KL31.</text>
 
   <!-- ===== rails -->
   <path class="kl30" d="M230 90 H1180"/>
@@ -107,46 +107,52 @@
   <text x="664" y="384" class="net">→ KL31</text>
   <text x="664" y="504" class="net">→ KL31</text>
 
-  <!-- ===== Bus A: Wakey A → ZGW K-CAN2 -->
-  <path class="ah" d="M624 326 H760 V150 H880"/>
-  <path class="al" d="M624 346 H780 V170 H880"/>
-  <text x="790" y="142" class="net" fill="#ef7d00">K-CAN2</text>
+  <!-- ===== Bus A: Wakey A → K-CAN2 (ZGW + head unit) -->
+  <path class="ah" d="M624 326 H760 V150"/>
+  <path class="al" d="M624 346 H780 V170"/>
+  <path class="ah" d="M760 150 H880"/><path class="al" d="M780 170 H880"/>
+  <path class="ah" d="M760 260 H880"/><path class="al" d="M780 280 H880"/>
+  <circle cx="760" cy="260" r="4" class="j"/><circle cx="780" cy="280" r="4" class="j"/>
+  <text x="704" y="240" class="net" fill="#ef7d00">K-CAN2</text>
 
   <!-- ===== Bus B: Wakey B → PT-CAN (ZGW + KOMBI) -->
-  <path class="bh" d="M624 446 H800 V230"/>
-  <path class="bl" d="M624 466 H820 V250"/>
-  <path class="bh" d="M800 230 H880"/><path class="bl" d="M820 250 H880"/>
-  <path class="bh" d="M800 420 H880"/><path class="bl" d="M820 440 H880"/>
-  <circle cx="800" cy="420" r="4" class="j"/><circle cx="820" cy="440" r="4" class="j"/>
-  <text x="826" y="342" class="net" fill="#1e63d6">PT-CAN</text>
+  <path class="bh" d="M624 446 H800 V340"/>
+  <path class="bl" d="M624 466 H820 V360"/>
+  <path class="bh" d="M800 340 H880"/><path class="bl" d="M820 360 H880"/>
+  <path class="bh" d="M800 446 V500 H880"/><path class="bl" d="M820 466 V520 H880"/>
+  <circle cx="800" cy="446" r="4" class="j"/><circle cx="820" cy="466" r="4" class="j"/>
+  <text x="826" y="420" class="net" fill="#1e63d6">PT-CAN</text>
 
   <!-- ===== modules -->
-  <rect class="box" x="880" y="120" width="210" height="160" rx="8"/>
-  <text x="985" y="200" text-anchor="middle" class="t h">ZGW</text>
-  <text x="985" y="218" text-anchor="middle" class="dim">central gateway</text>
+  <rect class="box" x="880" y="120" width="210" height="80" rx="8"/>
+  <text x="985" y="146" text-anchor="middle" class="t h">Head unit</text>
   <text x="888" y="154" class="dim">K-CAN2 H</text><text x="888" y="174" class="dim">K-CAN2 L</text>
-  <text x="888" y="234" class="dim">PT-CAN H</text><text x="888" y="254" class="dim">PT-CAN L</text>
-  <text x="1082" y="154" text-anchor="end" class="dim">K-CAN H</text><text x="1082" y="174" text-anchor="end" class="dim">K-CAN L</text>
+  <text x="1082" y="166" text-anchor="end" class="dim">NBT / NBT EVO</text>
+  <text x="1082" y="182" text-anchor="end" class="dim">F20/F30 CIC</text>
+  <text x="1082" y="196" text-anchor="end" class="dim" font-size="10">(+ MOST)</text>
 
-  <rect class="box" x="880" y="390" width="210" height="80" rx="8"/>
-  <text x="985" y="416" text-anchor="middle" class="t h">KOMBI</text>
-  <text x="888" y="424" class="dim">PT-CAN H</text><text x="888" y="444" class="dim">PT-CAN L</text>
-  <text x="1082" y="462" text-anchor="end" class="dim">+ wake line (KL30/KL15)</text>
+  <rect class="box" x="880" y="230" width="210" height="160" rx="8"/>
+  <text x="985" y="316" text-anchor="middle" class="t h">ZGW</text>
+  <text x="985" y="334" text-anchor="middle" class="dim">central gateway</text>
+  <text x="888" y="264" class="dim">K-CAN2 H</text><text x="888" y="284" class="dim">K-CAN2 L</text>
+  <text x="888" y="344" class="dim">PT-CAN H</text><text x="888" y="364" class="dim">PT-CAN L</text>
+  <text x="1082" y="264" text-anchor="end" class="dim">K-CAN H</text><text x="1082" y="284" text-anchor="end" class="dim">K-CAN L</text>
 
-  <rect class="box" x="880" y="520" width="210" height="80" rx="8"/>
-  <text x="985" y="548" text-anchor="middle" class="t h">Head unit</text>
-  <text x="985" y="566" text-anchor="middle" class="dim">CIC / NBT (+ MOST ring)</text>
-  <text x="1082" y="584" text-anchor="end" class="dim">K-CAN H/L</text>
+  <!-- ZGW K-CAN: F10 CIC and comfort modules (bench harness, not Wakey) -->
+  <path class="kh" d="M1090 260 H1130"/>
+  <path class="kl" d="M1090 280 H1130"/>
+  <text x="1162" y="250" class="dim" transform="rotate(90 1162 250)">K-CAN 100k (fault-tolerant):</text>
+  <text x="1146" y="250" class="dim" transform="rotate(90 1146 250)">F10 CIC, comfort modules</text>
 
-  <!-- ZGW K-CAN → head unit (bench harness, not Wakey) -->
-  <path class="kh" d="M1090 150 H1140 V560 H1090"/>
-  <path class="kl" d="M1090 170 H1160 V580 H1090"/>
-  <text x="1172" y="370" class="dim" transform="rotate(90 1172 370)">K-CAN 100 kbit/s (fault-tolerant)</text>
+  <rect class="box" x="880" y="470" width="210" height="80" rx="8"/>
+  <text x="985" y="496" text-anchor="middle" class="t h">KOMBI</text>
+  <text x="888" y="504" class="dim">PT-CAN H</text><text x="888" y="524" class="dim">PT-CAN L</text>
+  <text x="1082" y="542" text-anchor="end" class="dim">+ wake line (KL30/KL15)</text>
 
   <!-- module power -->
   <path class="kl30" d="M985 90 V120" stroke-width="2"/>
   <text x="975" y="112" text-anchor="end" class="dim">every module: KL30 + KL31 from the PSU</text>
-  <path class="kl31" d="M985 600 V760" stroke-width="2"/>
+  <path class="kl31" d="M985 550 V760" stroke-width="2"/>
   <circle cx="985" cy="760" r="4" class="j"/>
 
   <!-- ===== optional relay -->

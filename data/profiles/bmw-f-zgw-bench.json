@@ -1,6 +1,6 @@
 {
   "name": "BMW F-series – ZGW bench (CAS4)",
-  "description": "F01/F10/F25-era bench with a real ZGW. Bus A = K-CAN2 (where CAS4 lives, 500 kbit/s), bus B = PT-CAN (KOMBI, DME, DSC). The ZGW gateways the CAS frames to PT-CAN and K-CAN for the KOMBI and head unit.",
+  "description": "F01/F10/F25-era bench with a real ZGW. Bus A = K-CAN2 (where CAS4 lives, 500 kbit/s), bus B = PT-CAN (KOMBI, DME, DSC). NBT, NBT EVO and F20/F30 CIC sit on K-CAN2 too. The ZGW gateways the CAS frames to PT-CAN (KOMBI) and K-CAN (F10 CIC).",
   "bitrate": [500000, 500000],
   "ignition": {
     "control": "terminal",
