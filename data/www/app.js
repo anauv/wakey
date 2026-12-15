@@ -668,7 +668,9 @@ $('#otaForm').onsubmit = async e => {
 };
 
 // ------------------------------------------------------------------ faceplate (drawn radio control panel)
-const fpBus = () => +$('#idBus').value;   // shares the iDrive Control bus selector
+// Faceplate + iDrive always talk to the head unit, i.e. the K-CAN bus — pick it automatically.
+const kcanBus = () => { const i = status?.buses?.findIndex(b => /k-?can/i.test(b.name || '')); return i >= 0 ? i : 0; };
+const fpBus = kcanBus;
 function fpSend(id, data) { api('/api/send', { bus: fpBus(), id, data }).catch(() => { }); }
 function fpTap(id, pressHex, releaseHex = '00 00') { fpSend(id, pressHex); setTimeout(() => fpSend(id, releaseHex), 60); }
 function fpHold(g, press, release) {
@@ -735,7 +737,7 @@ makeKnob('#fpKnob', $('#fpVolDot'), 290, 90,
   () => fpTap('A1', '04 FF'));
 
 // ------------------------------------------------------------------ iDrive controller (ZBE)
-const idBus = () => +$('#idBus').value;
+const idBus = kcanBus;
 const idShow = s => { const m = $('#idMsg'); if (m) m.textContent = s; };
 // 0x267: category + select byte, decoded from a real ZBE capture.
 // cat C0 = round button (sel = button bit), DE = centre/OK, DD = 5-way stick.
@@ -764,9 +766,8 @@ makeKnob('#idKnob', $('#idRidges'), 230, 446, up => idTurn(up), null);
 // Connect: start/stop the controller stream (0x264/0x267 + heartbeat)
 $('#idConnect').onchange = e => {
   api('/api/idrive', { enabled: e.target.checked, bus: idBus() });
-  idShow(e.target.checked ? 'controller connected (streaming)' : 'disconnected');
+  idShow(e.target.checked ? 'controller connected (streaming on K-CAN)' : 'disconnected');
 };
-$('#idBus').onchange = () => { if ($('#idConnect').checked) api('/api/idrive', { enabled: true, bus: idBus() }); };
 
 // ------------------------------------------------------------------ websocket
 let ws, wsTimer;
