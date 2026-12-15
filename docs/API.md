@@ -9,7 +9,10 @@ The web UI uses this API, and you can script against it too (for example with `c
 | POST | `/api/sim` | `{"on": true}`: master switch for sending |
 | POST | `/api/ignition` | `{"state": "kl15", "sim": true}`. `sim` is optional and switches sending on or off at the same time |
 | POST | `/api/control` | `{"key": "speed", "value": 50}`. Select controls take an option name or an index |
-| POST | `/api/message` | `{"index": 3, "enabled": false, "bus": 1}`. Either field is optional |
+| POST | `/api/message` | `{"index": 3, "enabled": false, "bus": 1, "send": true}`. All fields optional; `send` sends an event frame now |
+| POST | `/api/uds` | `{"ecu": "63", "bus": 0, "data": "22 F1 90"}`. Diagnostic request (1–6 bytes) with BMW addressing (6F1 → 6xx). Leave `bus` out to try A, then B. Results appear in `status.uds` |
+| POST | `/api/uds-scan` | Read the VIN (22 F1 90) from all known F-series modules on both buses |
+| POST | `/api/uds-clear` | Clear the diagnosis results |
 | POST | `/api/send` | `{"bus": 0, "id": "12F", "data": "00 11 22", "ext": false, "period": 0}`. A non-zero `period` (ms) adds a periodic frame |
 | POST | `/api/periodic/delete` | `{"index": 0}` |
 | GET | `/api/profiles` | List of profiles on the board |

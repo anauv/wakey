@@ -22,6 +22,9 @@ Wakey stands in for the CAS on a test bench. It switches the ignition (off / rad
   - bit-level view that shows which bits flipped
 - **Recording** to candump `.log` (`can0` = bus A, `can1` = bus B). You can download a recording, or save it on the board and **replay** it at a chosen speed, optionally in a loop. Replay can skip the IDs that Wakey is already sending.
 - **Raw frame injector.** Send a frame once or periodically, for up to 32 periodic frames.
+- **Vehicle type (F-series 0x388).** Pick model, body, engine, gearbox, steering, country and engine size; Wakey sends it when the bus wakes, like the CAS does. Checked byte for byte against a real F11.
+- **Read the VIN from every module** over diagnosis (UDS, `22 F1 90`) with one click, with a warning when modules disagree. F-series cars don't broadcast the VIN on CAN; it lives in each module's coding. You can also send other diagnostic read requests.
+- **Network fault memory lock (0x3A0).** One switch, so modules stop storing communication faults for ECUs that aren't on your bench.
 - **Profiles are JSON files** that you edit in the web UI. No recompiling is needed to add or fix frames. See [docs/PROFILES.md](docs/PROFILES.md).
 - **Optional relay outputs** on spare GPIOs that switch with the ignition, for KL15 or wake wires.
 - **Wi-Fi.** The board runs its own access point, or joins your workshop network as `http://wakey.local`.
@@ -113,7 +116,7 @@ The **BOOT** button on the board toggles sending on and off. Holding it for 6 s 
 - **Sniffer tab:**
   - The *By ID* view shows the changing bytes in orange. Click a row to see its bits and which ones have flipped since you selected it. This is a quick way to find a signal by moving a control.
   - *Record* captures to a candump log. You can download the log or save it on Wakey for replay.
-- **Send tab:** one-shot or periodic raw frames, plus the A↔B self test.
+- **Send tab:** one-shot or periodic raw frames, diagnosis (read the VIN from all modules, or send your own read request), and the A↔B self test.
   - Example: set a check-control message by sending the CAS service frame. Use ID `5C0`, data `40 4D 00 29 FF FF FF FF` (CC-ID 77 = seatbelt), on bus A (K-CAN2), or on bus B if you have no ZGW. Use `…28…` instead of `…29…` to clear it. Send one CC-ID at a time.
 - **Replay tab:** upload or pick a `.log` file and replay it. A capture from a real car with the ignition on is often the fastest way to bring a stubborn module to life. Turn on *skip simulated IDs* so Wakey's own frames don't clash with the log.
 - **Profile tab:** load, edit, validate and save profiles on the board.

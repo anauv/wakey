@@ -101,3 +101,5 @@ textarea#editor { width: 100%; min-height: 60vh; font-family: var(--mono); font-
 .outpill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line); }
 .note { color: var(--dim); font-size: 12px; white-space: normal; max-width: 420px; }
 [hidden] { display: none !important; }
+select.dd { grid-column: 1 / -1; width: 100%; }
+button.mini { padding: 1px 8px; font-size: 12px; margin-left: 4px; }

@@ -9,6 +9,7 @@
 #include "pins.h"
 #include "settings.h"
 #include "web.h"
+#include "uds.h"
 
 static void startWifi() {
   const Settings &s = g_settings;
@@ -78,6 +79,7 @@ void setup() {
   engine::begin();
   const Settings &s = g_settings;
   canInit(s.bitrate[0], s.listenOnly[0], s.mcpOscMHz, s.bitrate[1], s.listenOnly[1]);
+  uds::begin();
   loadStartupProfile();
   startWifi();
   webBegin();

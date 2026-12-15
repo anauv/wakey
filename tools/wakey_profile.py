@@ -228,8 +228,11 @@ class Profile:
         c = next((c for c in self.controls if c["key"] == key), None)
         if c is None:
             raise ProfileError(f"unknown control '{key}'")
-        if c.get("type") == "select" and not value.lstrip("-").isdigit():
-            self.values[key] = [o.lower() for o in c["options"]].index(value.lower())
+        opts = [o.lower() for o in c.get("options", [])]
+        if c.get("type") == "select" and value.lower() in opts:   # option name first ("6" = the option "6")
+            self.values[key] = opts.index(value.lower())
+        elif c.get("type") == "select" and not value.lstrip("-").isdigit():
+            raise ProfileError(f"'{value}' is not an option of {key}")
         else:
             self.values[key] = float(value)
 

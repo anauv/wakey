@@ -68,6 +68,7 @@ python3 tools/wakey_profile.py data/profiles/my-car.json --set terminal=kl15 rpm
 | `id` | Number or hex string. IDs above 0x7FF are sent as extended frames, unless you set `"ext": false`. |
 | `bus` | `"A"` or `"B"`. You can change it while running from the Frames tab. |
 | `period` | Milliseconds, minimum 5. |
+| `event` | `true` = an event frame: sent when the bus wakes (again after 2 s and 10 s), whenever its content changes, and when you press *Send* in the Frames tab. With `period` > 0 it also repeats at that interval. Used for 0x388 vehicle type. |
 | `data` | The template bytes. `dlc` defaults to the number of bytes. |
 | `active` | Ignition states in which the frame is sent. If you leave it out, the frame is sent in all states. |
 | `enabled` | `false` = present but off until you switch it on in the UI. |

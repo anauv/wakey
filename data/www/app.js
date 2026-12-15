@@ -119,7 +119,11 @@ const sendCtl = (() => {
 
 function controlRow(c, i) {
   const row = el('div', { class: 'ctl', 'data-i': i });
-  if (c.type === 'select') {
+  if (c.type === 'select' && c.options.length > 6) {
+    row.append(el('span', {}, c.label));
+    row.append(el('select', { class: 'dd', onchange: e => api('/api/control', { key: c.key, value: +e.target.value }) },
+      c.options.map((o, k) => el('option', { value: k }, o))));
+  } else if (c.type === 'select') {
     row.append(el('span', {}, c.label));
     row.append(el('span', { class: 'val' }));
     row.append(el('div', { class: 'seg' }, c.options.map((o, k) =>
@@ -149,7 +153,10 @@ function updateControls() {
   }
   $$('#controls .ctl').forEach(row => {
     const i = +row.dataset.i, c = profile.controls[i], v = status.values[i];
-    if (c.type === 'select') {
+    const dd = $('select.dd', row);
+    if (dd) {
+      if (document.activeElement !== dd) dd.value = v;
+    } else if (c.type === 'select') {
       $$('.seg button', row).forEach(b => b.classList.toggle('active', +b.dataset.k === v));
       $('.val', row).textContent = c.options[v] ?? v;
     } else if (c.type === 'toggle') {
@@ -175,7 +182,8 @@ function buildMsgTable() {
       el('td', { class: 'mono' }, idStr(m.id, m.ext)),
       el('td', {}, el('select', { onchange: e => api('/api/message', { index: i, bus: +e.target.value }) },
         el('option', { value: 0 }, 'A'), el('option', { value: 1 }, 'B'))),
-      el('td', {}, m.period + ' ms'),
+      el('td', {}, m.event ? el('span', {}, m.period ? `on wake + ${m.period} ms ` : 'on wake ',
+        el('button', { class: 'mini', onclick: () => api('/api/message', { index: i, send: true }).then(() => toast('Sent')) }, 'Send')) : m.period + ' ms'),
       el('td', { class: 'mono' }),
       el('td', { class: 'mono' })));
   });
@@ -427,6 +435,34 @@ function updatePeriodic() {
 }
 $('#selfTest').onclick = () => api('/api/selftest', {});
 
+// ------------------------------------------------------------------ diagnosis (UDS)
+$('#vinScan').onclick = () => api('/api/uds-scan', {}).then(() => toast('Reading VIN from all modules…'));
+$('#udsSend').onclick = () => {
+  const bus = $('#udsBus').value;
+  api('/api/uds', { ecu: $('#udsEcu').value.trim(), bus: bus === '' ? null : +bus, data: $('#udsReq').value });
+};
+$('#udsClear').onclick = () => api('/api/uds-clear', {});
+let udsSig = '';
+function updateUds() {
+  const u = status.uds;
+  if (!u) return;
+  $('#udsBusy').textContent = u.busy ? `working… (${u.pending} queued)` : '';
+  const sig = JSON.stringify(u.results);
+  if (sig === udsSig) return;
+  udsSig = sig;
+  const hx = n => n.toString(16).toUpperCase().padStart(2, '0');
+  $('#udsTable tbody').replaceChildren(...u.results.slice().reverse().map(r => el('tr', {},
+    el('td', {}, `${hx(r.ecu)} ${r.name || ''}`),
+    el('td', {}, r.bus === 255 ? '–' : 'AB'[r.bus]),
+    el('td', { class: 'mono' }, r.req),
+    el('td', { class: r.ok ? 'mono' : '', style: r.ok ? '' : 'color:var(--bad)' }, r.ok ? (r.text || '(no text)') : r.err),
+    el('td', { class: 'mono', style: 'white-space:normal;max-width:360px' }, r.resp))));
+  const vins = [...new Set(u.results.filter(r => r.ok && r.req === '22 F1 90' && r.text.length >= 7).map(r => r.text))];
+  const warn = $('#vinWarn');
+  warn.hidden = vins.length < 2;
+  if (vins.length > 1) warn.textContent = `The modules report ${vins.length} different VINs: ${vins.join(' · ')}`;
+}
+
 // ------------------------------------------------------------------ replay
 async function loadLogs() {
   const j = await api('/api/logs');
@@ -537,7 +573,7 @@ function connect() {
     if (j.t !== 'status') return;
     status = j;
     if (!profile || profile.rev !== j.rev) { loadProfile().then(() => { updateControls(); }); return; }
-    updateHeader(); updateControls(); updateMsgTable(); updateBanner();
+    updateHeader(); updateControls(); updateMsgTable(); updateBanner(); updateUds();
     $$('#outputs .dot').forEach((d, i) => d.classList.toggle('ok', !!status.outputs?.[i]));
   };
   ws.onclose = () => { clearTimeout(wsTimer); wsTimer = setTimeout(connect, 1500); };

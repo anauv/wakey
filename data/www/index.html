@@ -94,6 +94,25 @@
     </table></div>
   </div>
   <div class="card">
+    <h3>Diagnosis (UDS) <span class="hint">BMW addressing: request on 6F1, answer on 6xx</span></h3>
+    <div class="form">
+      <button id="vinScan">Read VIN from all modules</button>
+      <span id="udsBusy" class="hint"></span>
+    </div>
+    <div class="form" style="margin-top:10px">
+      <label>ECU (hex) <input id="udsEcu" value="63" class="mono" size="3"></label>
+      <label>Bus <select id="udsBus"><option value="">auto (A, then B)</option><option value="0">A</option><option value="1">B</option></select></label>
+      <label>Request (hex) <input id="udsReq" value="22 F1 90" class="mono" size="14"></label>
+      <button id="udsSend">Send request</button>
+      <button id="udsClear">Clear</button>
+    </div>
+    <p class="hint">Addresses: 10 ZGW · 40 CAS · 60 KOMBI · 63 head unit · 12 DME · 18 EGS · 29 DSC · 01 ACSM · 72 FRM. Requests: <code>22 F1 90</code> VIN, <code>22 F1 8C</code> ECU serial number. Stick to reads (service 22): writes, resets and coding requests go straight to the module.</p>
+    <div id="vinWarn" class="banner" hidden></div>
+    <div class="tablewrap"><table class="grid" id="udsTable">
+      <thead><tr><th>ECU</th><th>Bus</th><th>Request</th><th>Answer</th><th>Raw</th></tr></thead><tbody></tbody>
+    </table></div>
+  </div>
+  <div class="card">
     <h3>A ↔ B self test</h3>
     <p>Wire <b>CANH A–CANH B</b> and <b>CANL A–CANL B</b>, and set both buses to the same bitrate. Wakey then sends a frame each way. If A→B fails, try the other MCP2518FD clock setting (20/40 MHz).</p>
     <button id="selfTest">Run self test</button> <span id="selfTestRes" class="mono"></span>

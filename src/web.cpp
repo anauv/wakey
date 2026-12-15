@@ -2,6 +2,7 @@
 #include "canbus.h"
 #include "engine.h"
 #include "settings.h"
+#include "uds.h"
 #include <AsyncJson.h>
 #include <ESPAsyncWebServer.h>
 #include <LittleFS.h>
@@ -110,6 +111,7 @@ static void setupRoutes() {
     int en = j["enabled"].isNull() ? -1 : (j["enabled"].as<bool>() ? 1 : 0);
     int bus = j["bus"].isNull() ? -1 : j["bus"].as<int>();
     if (!engine::setMessage(j["index"] | -1, en, bus)) return fail(req, "bad index");
+    if (j["send"] | false) engine::sendMessageNow(j["index"] | -1);
     ok(req);
   });
 
@@ -131,6 +133,26 @@ static void setupRoutes() {
   });
   onJson("/api/periodic/delete", [](AsyncWebServerRequest *req, JsonObject j) {
     if (!engine::removePeriodic(j["index"] | -1)) return fail(req, "bad index");
+    ok(req);
+  });
+
+  // ---- diagnostics (UDS, BMW addressing)
+  onJson("/api/uds", [](AsyncWebServerRequest *req, JsonObject j) {
+    String err;
+    uint8_t d[8];
+    int n = parseHexBytes(j["data"] | "", d, 8);
+    uint8_t ecu = strtoul(j["ecu"] | "0", nullptr, 16);
+    uint8_t bus = j["bus"].isNull() ? 255 : (uint8_t)j["bus"].as<int>();
+    if (!uds::request(ecu, bus, d, n, err)) return fail(req, err);
+    ok(req);
+  });
+  server.on("/api/uds-scan", HTTP_POST, [](AsyncWebServerRequest *req) {
+    String err;
+    uds::scanVin(err);
+    ok(req);
+  });
+  server.on("/api/uds-clear", HTTP_POST, [](AsyncWebServerRequest *req) {
+    uds::clear();
     ok(req);
   });
 
@@ -346,6 +368,7 @@ void webLoop() {
     lastStatus = now;
     JsonDocument d;
     engine::statusJson(d);
+    uds::statusJson(d["uds"].to<JsonObject>());
     String s;
     serializeJson(d, s);
     ws.textAll(s);

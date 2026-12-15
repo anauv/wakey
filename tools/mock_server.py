@@ -28,7 +28,7 @@ os.makedirs(LOGS, exist_ok=True)
 
 state = {
     "sim": False, "profile": "bmw-f-zgw-bench", "rev": 1, "crank_until": 0, "off_since": time.time(),
-    "periodic": [], "selftest": "not run", "replay": {"active": False, "file": "", "sent": 0, "pos": 0, "size": 0, "err": ""},
+    "periodic": [], "selftest": "not run", "uds": [], "replay": {"active": False, "file": "", "sent": 0, "pos": 0, "size": 0, "err": ""},
     "buses": [dict(name="K-CAN2", bitrate=500000, listen=False, rx=0, tx=0), dict(name="PT-CAN", bitrate=500000, listen=False, rx=0, tx=0)],
     "mcpOscMHz": 40, "wifiMode": 0, "apSsid": "Wakey-MOCK", "staSsid": "", "hostname": "wakey", "autostart": True, "autoIgnition": "kl15",
 }
@@ -79,7 +79,7 @@ def profile_json():
                 ignition=dict(control=prof.term, start=idx(ign.get("start", "start")), run=idx(ign.get("run", "running")),
                               crank_ms=ign.get("crank_ms", 1200), sleep_after_s=ign.get("sleep_after_s", 0)),
                 controls=controls,
-                messages=[dict(name=m["name"], id=m["_id"], ext=m["_id"] > 0x7FF, period=m["period"], dlc=m["_dlc"],
+                messages=[dict(name=m["name"], id=m["_id"], ext=m["_id"] > 0x7FF, period=m.get("period", 0), event=bool(m.get("event")), dlc=m["_dlc"],
                                active=m["_mask"], bus=m["_bus"], note=m.get("note", "")) for m in prof.msgs])
 
 
@@ -96,7 +96,8 @@ def status_json():
                 msgs=[[1 if s["enabled"] else 0, s["bus"], s["last"], s["tx"]] for s in msg_state],
                 buses=[dict(b, state="ok", txErr=0, rxDrop=0, tec=0, rec=0, err="") for b in state["buses"]],
                 periodic=[dict(bus=p["bus"], id=p["id"], ext=p["ext"], data=" ".join(f"{x:02X}" for x in p["data"]), period=p["period"]) for p in state["periodic"]],
-                replay=state["replay"], selftest=state["selftest"])
+                replay=state["replay"], selftest=state["selftest"],
+                uds=dict(busy=False, pending=0, results=state["uds"][-24:]))
 
 
 async def scheduler():
@@ -113,8 +114,9 @@ async def scheduler():
                 s = msg_state[i]
                 if not s["enabled"] or not (m["_mask"] >> term()) & 1 or now < s["next"]:
                     continue
-                s["next"] = now + m["period"] / 1000
-                data = prof.build(i, dt=m["period"] / 1000)
+                period = m.get("period") or 2000  # mock: event frames repeat every 2 s
+                s["next"] = now + period / 1000
+                data = prof.build(i, dt=period / 1000)
                 s["last"] = " ".join(f"{b:02X}" for b in data)
                 s["tx"] += 1
                 frame(s["bus"], m["_id"], data, 1)
@@ -206,6 +208,8 @@ async def api(req):
             s["enabled"] = bool(body["enabled"])
         if body.get("bus") is not None:
             s["bus"] = int(body["bus"])
+        if body.get("send"):
+            s["next"] = 0
         return ok()
     if path == "/api/send":
         fid = int(str(body.get("id")), 16)
@@ -252,6 +256,19 @@ async def api(req):
         name = os.path.basename(part.filename or "upload.log")
         with open(os.path.join(LOGS, name), "wb") as f:
             f.write(await part.read())
+        return ok()
+    if path == "/api/uds-scan":
+        fake = [(0x10, "ZGW", 0, "WBA5A31010D123456"), (0x60, "KOMBI", 1, "WBA5A31010D123456"), (0x63, "Head unit", 0, "WBAFW11020C987654")]
+        for ecu, name, bus, vin in fake:
+            raw = "62 F1 90 " + " ".join(f"{ord(c):02X}" for c in vin)
+            state["uds"].append(dict(ecu=ecu, name=name, bus=bus, req="22 F1 90", resp=raw, text=vin, ok=True, err=""))
+        return ok()
+    if path == "/api/uds":
+        ecu = int(str(body.get("ecu", "0")), 16)
+        state["uds"].append(dict(ecu=ecu, name="", bus=255, req=body.get("data", ""), resp="", text="", ok=False, err="no answer (mock)"))
+        return ok()
+    if path == "/api/uds-clear":
+        state["uds"].clear()
         return ok()
     if path in ("/api/time", "/api/replay", "/api/replay-stop", "/api/log-delete", "/api/reboot"):
         return ok()

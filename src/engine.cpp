@@ -51,6 +51,12 @@ struct Msg {
   uint8_t last[8] = {0};
   uint32_t activeMask = 0xFFFFFFFF;  // bit per terminal state index
   bool enabled = true;
+  // event frames ("event": true): sent when the bus wakes (at +0 s, +2 s, +10 s),
+  // whenever their content changes, on request, and every `period` ms if period > 0
+  bool event = false, forceSend = false, hasSent = false;
+  uint8_t burst = 3;
+  uint32_t wakeAt = 0;
+  uint8_t lastSent[8] = {0};
   uint32_t next = 0, txCount = 0;
   std::vector<Field> fields;
 };
@@ -385,8 +391,10 @@ static bool parseProfile(const char *json, size_t len, Profile &p, String &err) 
     m.ext = mo["ext"] | (m.id > 0x7FF);
     String bus = mo["bus"] | "A";
     m.bus = (bus == "B" || bus == "b" || bus == "1") ? BUS_B : BUS_A;
-    m.period = num(mo["period"], 100);
-    if (m.period < 5) m.period = 5;
+    m.event = mo["event"] | false;
+    m.period = num(mo["period"], m.event ? 0 : 100);
+    if (!m.event && m.period < 5) m.period = 5;
+    if (m.event && m.period && m.period < 100) m.period = 100;
     std::vector<uint8_t> d = byteList(mo["data"]);
     m.dlc = num(mo["dlc"], d.empty() ? 8 : d.size());
     if (m.dlc > 8) m.dlc = 8;
@@ -480,7 +488,7 @@ bool loadProfile(const String &name, String &err) {
     pinMode(o.gpio, OUTPUT);
   }
   const uint32_t now = millis();
-  for (size_t i = 0; i < P.msgs.size(); i++) P.msgs[i].next = now + (i * 7) % P.msgs[i].period;
+  for (size_t i = 0; i < P.msgs.size(); i++) P.msgs[i].next = now + (i * 7) % max<uint16_t>(P.msgs[i].period, 1);
   s_crankUntil = 0;
   s_offSince = now;
   s_rev++;
@@ -496,7 +504,7 @@ void setSim(bool on) {
   if (on && !s_sim) {
     const uint32_t now = millis();
     s_offSince = now;
-    for (size_t i = 0; i < P.msgs.size(); i++) P.msgs[i].next = now + (i * 7) % P.msgs[i].period;
+    for (size_t i = 0; i < P.msgs.size(); i++) P.msgs[i].next = now + (i * 7) % max<uint16_t>(P.msgs[i].period, 1);
   }
   s_sim = on;
 }
@@ -548,6 +556,13 @@ bool setMessage(int index, int enabled, int bus) {
   return true;
 }
 
+bool sendMessageNow(int index) {
+  Lock l;
+  if (index < 0 || index >= (int)P.msgs.size()) return false;
+  P.msgs[index].forceSend = true;
+  return true;
+}
+
 bool sendOnce(Frame f) { return canSend(f); }
 
 int addPeriodic(const Frame &f, uint32_t periodMs) {
@@ -571,6 +586,8 @@ void setClock(uint32_t epoch, int tzMinutes) {
 
 // =================================================================== scheduler
 static bool s_sleeping = false;
+static bool s_awake = false;
+static const uint32_t kWakeBurst[3] = {0, 2000, 10000};  // event frames after the bus wakes
 
 static void schedTask(void *) {
   TickType_t wake = xTaskGetTickCount();
@@ -594,10 +611,36 @@ static void schedTask(void *) {
           digitalWrite(o.gpio, on != o.activeLow ? HIGH : LOW);
         }
       }
-      if (s_sim && !s_sleeping) {
+      const bool awake = s_sim && !s_sleeping;
+      if (awake && !s_awake)
+        for (Msg &m : P.msgs)
+          if (m.event) { m.wakeAt = now; m.burst = 0; }
+      s_awake = awake;
+      if (awake) {
         for (Msg &m : P.msgs) {
           if (n >= 20) break;
           if (!m.enabled || !((m.activeMask >> term) & 1)) continue;
+          if (m.event) {
+            uint8_t data[8];
+            buildFrame(m, data);
+            bool due = m.forceSend || (m.hasSent && memcmp(data, m.lastSent, 8) != 0);
+            if (m.burst < 3 && (int32_t)(now - m.wakeAt) >= (int32_t)kWakeBurst[m.burst]) { due = true; m.burst++; }
+            if (m.period && (int32_t)(now - m.next) >= 0) { due = true; m.next = now + m.period; }
+            memcpy(m.last, data, 8);
+            if (!due) continue;
+            m.forceSend = false;
+            m.hasSent = true;
+            memcpy(m.lastSent, data, 8);
+            Frame &f = out[n++];
+            memset(&f, 0, sizeof f);
+            f.id = m.id;
+            f.bus = m.bus;
+            f.dlc = m.dlc;
+            f.flags = m.ext ? FF_EXT : 0;
+            memcpy(f.data, data, 8);
+            m.txCount++;
+            continue;
+          }
           if ((int32_t)(now - m.next) < 0) continue;
           m.next += m.period;
           if ((int32_t)(now - m.next) > 0) m.next = now + m.period;  // fell behind
@@ -827,6 +870,7 @@ void profileJson(JsonDocument &doc) {
     o["dlc"] = m.dlc;
     o["active"] = m.activeMask;
     o["bus"] = m.bus;
+    o["event"] = m.event;
     if (m.note.length()) o["note"] = m.note;
   }
 }

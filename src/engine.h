@@ -18,6 +18,7 @@ bool simOn();
 bool setControl(const String &key, JsonVariantConst value, String &err);
 bool setIgnition(const String &state, String &err);
 bool setMessage(int index, int enabled, int bus);   // -1 = leave unchanged
+bool sendMessageNow(int index);                     // event frames: send on the next tick
 
 bool sendOnce(Frame f);
 int  addPeriodic(const Frame &f, uint32_t periodMs);

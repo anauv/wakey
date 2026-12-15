@@ -27,4 +27,5 @@ extern volatile uint32_t g_sniffDrops;
 
 // Optional RX hook (called from RX tasks) – used by the A<->B self test.
 typedef void (*RxHook)(const Frame &);
-void canSetRxHook(RxHook h);
+void canSetRxHook(RxHook h);     // self test
+void canSetDiagHook(RxHook h);   // UDS client
