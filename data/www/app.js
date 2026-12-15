@@ -716,13 +716,19 @@ function makeKnob(sel, dot, dcx, dcy, step, onClick) {
   const pg = $('#fpPresets'); if (!pg) return;
   pg.innerHTML = Array.from({ length: 8 }, (_, k) => {
     const n = k + 1, x = 388 + k * 45;
-    return `<g class="hit" data-fp-preset="${n}"><rect x="${x}" y="16" width="45" height="66" fill="transparent"/>` +
+    return `<g class="hit" data-fp-preset="${n}"><rect class="pbg" x="${x + 1}" y="18" width="43" height="62" rx="6" fill="#cfe4ff" opacity="0"/>` +
       `<line x1="${x}" y1="24" x2="${x}" y2="74" stroke="#14161a" stroke-width="${k ? 1.5 : 0}"/>` +
       `<text x="${x + 22.5}" y="56" text-anchor="middle" class="hw-lbl">${n}</text></g>`;
   }).join('');
+  // Presets are touch buttons: hover = preview (0xA2 hover value), click = select (press value).
+  // MEM table: button N hover = 2^(2N-2), press = 2^(2N-1).
   $$('[data-fp-preset]', pg).forEach(g => {
-    const n = +g.dataset.fpPreset, val = 1 << (2 * n - 1);
-    fpHold(g, () => fpSend('A2', `${hex(val & 0xFF, 2)} ${hex(val >> 8, 2)}`), () => fpSend('A2', '00 00'));
+    const n = +g.dataset.fpPreset, hover = 1 << (2 * n - 2), press = 1 << (2 * n - 1);
+    const send = v => fpSend('A2', `${hex(v & 0xFF, 2)} ${hex(v >> 8, 2)}`);
+    g.addEventListener('pointerenter', () => send(hover));
+    g.addEventListener('pointerdown', e => { e.preventDefault(); send(press); });
+    g.addEventListener('pointerup', () => send(hover));          // released but still hovering
+    g.addEventListener('pointerleave', () => send(0));           // left the button
   });
 })();
 // seek 0xA3: byte0 = 0xFC | dir (1=prev, 2=next), byte1 = 0xFF; idle = FC FF

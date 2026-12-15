@@ -153,3 +153,9 @@ table.rdc input { width: 84px; }
 .hw-lbl.sm { font-size: 19px; }
 svg .hit { cursor: pointer; }
 svg .hit:active { filter: brightness(1.55); }
+
+/* button hover/press feedback on the drawn panels */
+svg .hit:hover { filter: brightness(1.18); }
+svg .hit .pbg { transition: opacity .08s; }
+svg .hit:hover .pbg { opacity: .14; }
+svg .hit:active .pbg { opacity: .30; }
