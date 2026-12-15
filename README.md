@@ -24,6 +24,7 @@ Wakey stands in for the CAS on a test bench. It switches the ignition (off / rad
 - **Raw frame injector.** Send a frame once or periodically, for up to 32 periodic frames.
 - **Vehicle type (F-series 0x388).** Pick model, body, engine, gearbox, steering, country and engine size; Wakey sends it when the bus wakes, like the CAS does. Checked byte for byte against a real F11.
 - **Read the VIN from every module** over diagnosis (UDS, `22 F1 90`) with one click, with a warning when modules disagree. F-series cars don't broadcast the VIN on CAN; it lives in each module's coding. You can also send other diagnostic read requests.
+- **Write the VIN to the gateway** (`STEUERN_VIN_SCHREIBEN`, UDS `2E F1 90` over ISO-TP), for a bench ZGW or a replaced gateway so the attached modules agree on one VIN. The module usually requires security access; Wakey decodes the response (for example "security access denied"). Write a VIN only on hardware you are entitled to.
 - **Network fault memory lock (0x3A0).** One switch, so modules stop storing communication faults for ECUs that aren't on your bench.
 - **Profiles are JSON files** that you edit in the web UI. No recompiling is needed to add or fix frames. See [docs/PROFILES.md](docs/PROFILES.md).
 - **Optional relay outputs** on spare GPIOs that switch with the ignition, for KL15 or wake wires.

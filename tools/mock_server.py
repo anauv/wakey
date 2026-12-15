@@ -270,6 +270,18 @@ async def api(req):
     if path == "/api/uds-clear":
         state["uds"].clear()
         return ok()
+    if path == "/api/uds-write-vin":
+        if not body.get("confirm"):
+            return err("confirm required")
+        vin = str(body.get("vin", "")).upper()
+        if len(vin) != 17:
+            return err("VIN must be exactly 17 characters")
+        ecu = int(str(body.get("ecu", "10")), 16)
+        raw = "2E F1 90 " + " ".join(f"{ord(c):02X}" for c in vin)
+        # mock: pretend the gateway requires security access
+        state["uds"].append(dict(ecu=ecu, name="ZGW", bus=0, req="write VIN " + vin, resp="7F 2E 33",
+                                 text="", ok=False, err="security access denied (needs unlock) (NRC 0x33)"))
+        return ok()
     if path in ("/api/time", "/api/replay", "/api/replay-stop", "/api/log-delete", "/api/reboot"):
         return ok()
     return err("not implemented in mock")

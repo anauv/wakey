@@ -108,6 +108,17 @@
     </div>
     <p class="hint">Addresses: 10 ZGW · 40 CAS · 60 KOMBI · 63 head unit · 12 DME · 18 EGS · 29 DSC · 01 ACSM · 72 FRM. Requests: <code>22 F1 90</code> VIN, <code>22 F1 8C</code> ECU serial number. Stick to reads (service 22): writes, resets and coding requests go straight to the module.</p>
     <div id="vinWarn" class="banner" hidden></div>
+    <div class="vinwrite">
+      <h4 style="margin:12px 0 6px">Write VIN to the gateway <span class="hint">STEUERN_VIN_SCHREIBEN · UDS 2E F1 90</span></h4>
+      <div class="form">
+        <label>VIN <input id="vinWrite" class="mono" maxlength="17" size="19" placeholder="17 characters" style="text-transform:uppercase"></label>
+        <label>ECU <input id="vinEcu" value="10" class="mono" size="3"></label>
+        <label>Bus <select id="vinBus"><option value="">auto</option><option value="0">A</option><option value="1">B</option></select></label>
+        <label class="chk"><input type="checkbox" id="vinSession" checked> extended session (10 03) first</label>
+        <button id="vinWriteBtn" class="danger">Write VIN…</button>
+      </div>
+      <p class="hint">Writes the VIN into the connected module's coding. The gateway usually requires security access; if it answers "security access denied", unlock it first. Use a VIN you are entitled to write.</p>
+    </div>
     <div class="tablewrap"><table class="grid" id="udsTable">
       <thead><tr><th>ECU</th><th>Bus</th><th>Request</th><th>Answer</th><th>Raw</th></tr></thead><tbody></tbody>
     </table></div>

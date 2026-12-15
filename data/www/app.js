@@ -442,6 +442,14 @@ $('#udsSend').onclick = () => {
   api('/api/uds', { ecu: $('#udsEcu').value.trim(), bus: bus === '' ? null : +bus, data: $('#udsReq').value });
 };
 $('#udsClear').onclick = () => api('/api/uds-clear', {});
+$('#vinWriteBtn').onclick = () => {
+  const vin = $('#vinWrite').value.trim().toUpperCase();
+  if (vin.length !== 17) { toast('VIN must be exactly 17 characters', true); return; }
+  const bus = $('#vinBus').value;
+  if (!confirm(`Write VIN ${vin} to ECU 0x${$('#vinEcu').value.trim()}?\n\nThis changes the module's stored VIN and cannot be undone from here.`)) return;
+  api('/api/uds-write-vin', { vin, ecu: $('#vinEcu').value.trim(), bus: bus === '' ? null : +bus, session: $('#vinSession').checked, confirm: true })
+    .then(() => toast('VIN write sent — check the result row'));
+};
 let udsSig = '';
 function updateUds() {
   const u = status.uds;
